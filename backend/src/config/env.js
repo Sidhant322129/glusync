@@ -19,8 +19,13 @@ export function loadEnv({ requireDatabaseUrl = process.env.NODE_ENV !== 'test' }
 
   const nodeEnv = process.env.NODE_ENV || 'development';
   const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
+  const appTimezone = (process.env.APP_TIMEZONE || 'Asia/Kolkata').trim();
   const databaseUrl = (process.env.DATABASE_URL || '').trim();
   const databaseSslCaPath = (process.env.DATABASE_SSL_CA_PATH || '').trim();
+
+  if (appTimezone !== 'Asia/Kolkata') {
+    throw new Error('Invalid APP_TIMEZONE environment variable: must be Asia/Kolkata.');
+  }
 
   if (requireDatabaseUrl && !databaseUrl) {
     throw new Error('Missing required environment variable: DATABASE_URL.');
@@ -34,6 +39,7 @@ export function loadEnv({ requireDatabaseUrl = process.env.NODE_ENV !== 'test' }
     port,
     nodeEnv,
     corsOrigin,
+    appTimezone,
     databaseUrl,
     databaseSslCaPath,
   };
