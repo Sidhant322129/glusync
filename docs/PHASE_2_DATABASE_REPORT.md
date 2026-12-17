@@ -42,8 +42,17 @@ Queried live `information_schema` and `pg_catalog` on Supabase PostgreSQL:
 - **Constraints:** `users_pkey`, `users_email_unique`, `users_name_not_empty`, `users_email_normalized`, `glucose_readings_pkey`, `readings_user_fk`, `readings_valid_glucose`, `readings_valid_slot`, `readings_unique_daily_slot` — **PASS**
 - **Indexes:** `users_pkey`, `users_email_unique`, `glucose_readings_pkey`, `readings_unique_daily_slot`, `schema_migrations_pkey` — **PASS**
 - **Triggers:** `trg_users_updated_at` (`BEFORE UPDATE`), `trg_glucose_readings_updated_at` (`BEFORE UPDATE`), `trg_readings_no_future_date` (`BEFORE INSERT OR UPDATE`) — **PASS**
-- **RLS:** `relrowsecurity = true` on both `public.users` and `public.glucose_readings` — **PASS**
-- **Migration History:** `schema_migrations` contains `001_initial_schema.sql` — **PASS**
+- **RLS & Role Privileges:**
+  - `relrowsecurity = true` on `public.users`, `public.glucose_readings`, and `public.schema_migrations` — **PASS**
+  - `has_table_privilege` for `PUBLIC`, `anon`, and `authenticated` on `public.users`, `public.glucose_readings`, and `public.schema_migrations` all return `false` — **PASS**
+- **Migration Runner Atomicity & Locking (`backend/scripts/migrate.js`):**
+  - Acquires session-level PostgreSQL advisory lock (`pg_advisory_lock(7249103)`) before reading/applying migrations and releases it in `finally`.
+  - Wraps each unrecorded migration SQL execution and `INSERT INTO public.schema_migrations` in a single `BEGIN` / `COMMIT` transaction (`ROLLBACK` on error). — **PASS**
+- **Test Data Cleanliness:**
+  - `SELECT COUNT(*) FROM public.users` = `0`, `SELECT COUNT(*) FROM public.glucose_readings` = `0` — **PASS** (zero persistent test records remain)
+- **Aggregate SQL Verification (Test 23):**
+  - Empty dataset: `highest = null`, `lowest = null`, `average = null`, `count = 0` — **PASS**
+  - Fictional readings (`[95, 142, 131]`): `highest = 142`, `lowest = 95`, `average = 122.7`, `count = 3` — **PASS**
 
 ---
 
@@ -86,7 +95,10 @@ Queried live `information_schema` and `pg_catalog` on Supabase PostgreSQL:
 ## 8. Git Commits
 
 Phase 2 local commits on `main` (not pushed to GitHub):
-- *(Recorded in `git log --oneline` after final commit)*
+- `60c837d` — `feat(database): add users and glucose readings schema`
+- `9006837` — `feat(database): add migration runner and integration tests`
+- `cc33aa7` — `docs: document database schema and Phase 2 verification`
+- *(Phase 2 finalization update committed immediately after this edit)*
 
 ---
 

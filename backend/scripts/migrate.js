@@ -91,7 +91,9 @@ async function runMigrations() {
       CREATE TABLE IF NOT EXISTS public.schema_migrations (
         version VARCHAR(255) PRIMARY KEY,
         applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
+      );
+      ALTER TABLE public.schema_migrations ENABLE ROW LEVEL SECURITY;
+      REVOKE ALL ON TABLE public.schema_migrations FROM PUBLIC, anon, authenticated;
     `);
 
     const appliedRes = await client.query(
