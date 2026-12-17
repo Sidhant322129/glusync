@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff, LogIn, Sparkles } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { GoogleSignInSection } from '../components/auth/GoogleSignInSection.jsx';
 import { isSafeInternalPath } from '../utils/navigation.js';
 import { useNotification } from '../context/NotificationContext.jsx';
 import { useAuth } from '../hooks/useAuth.js';
@@ -142,6 +143,8 @@ export function LoginPage() {
           <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
         </button>
       </form>
+
+      <GoogleSignInSection destination={destination} onErrorMessage={setApiError} />
 
       <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50/70 p-3.5">
         <div className="flex items-center justify-between gap-2">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff, UserPlus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { GoogleSignInSection } from '../components/auth/GoogleSignInSection.jsx';
 import { useNotification } from '../context/NotificationContext.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { AuthLayout } from '../layouts/AuthLayout.jsx';
@@ -178,6 +179,8 @@ export function RegisterPage() {
           <span>{submitting ? 'Creating account...' : 'Create account'}</span>
         </button>
       </form>
+
+      <GoogleSignInSection destination="/dashboard" onErrorMessage={setApiError} />
 
       <p className="mt-6 text-center text-sm text-slate-600">
         Already have an account?{' '}

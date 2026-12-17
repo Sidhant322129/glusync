@@ -1,6 +1,11 @@
 import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { bumpSessionGeneration, configureApiAuth } from '../services/api.js';
-import { getProfileRequest, loginRequest, registerRequest } from '../services/auth.api.js';
+import {
+  getProfileRequest,
+  googleLoginRequest,
+  loginRequest,
+  registerRequest,
+} from '../services/auth.api.js';
 import { extractApiError } from '../utils/errors.js';
 import { useNotification } from './NotificationContext.jsx';
 
@@ -119,6 +124,17 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const loginWithGoogle = useCallback(async ({ credential }) => {
+    const data = await googleLoginRequest({ credential });
+    bumpSessionGeneration();
+    writeStoredToken(data.token);
+    tokenRef.current = data.token;
+    setToken(data.token);
+    setUser(data.user);
+    setSessionNetworkError('');
+    return data.user;
+  }, []);
+
   const register = useCallback(async (payload) => {
     const data = await registerRequest(payload);
     return data.user;
@@ -133,10 +149,21 @@ export function AuthProvider({ children }) {
       sessionNetworkError,
       retrySessionVerification: () => verifySession(),
       login,
+      loginWithGoogle,
       register,
       logout,
     }),
-    [user, token, isInitializing, sessionNetworkError, verifySession, login, register, logout]
+    [
+      user,
+      token,
+      isInitializing,
+      sessionNetworkError,
+      verifySession,
+      login,
+      loginWithGoogle,
+      register,
+      logout,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
