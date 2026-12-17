@@ -61,6 +61,7 @@ glusync/
    PORT=5000
    NODE_ENV=development
    CORS_ORIGIN=http://localhost:5173
+   APP_TIMEZONE=Asia/Kolkata
    DATABASE_URL=
    DATABASE_SSL_CA_PATH=
    ```
@@ -108,12 +109,20 @@ npm run dev
 
 ## Automated Verification
 
-Backend tests (`node --test` + `supertest`) and linting:
+Backend unit tests (`node --test` + `supertest`) and linting:
 
 ```powershell
 cd backend
 npm test
 npm run lint
+```
+
+Database migration and live PostgreSQL integration tests:
+
+```powershell
+cd backend
+npm run db:migrate
+$env:RUN_DB_INTEGRATION_TESTS='true'; npm run test:db
 ```
 
 Frontend linting and production build:
