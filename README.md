@@ -65,6 +65,7 @@ glusync/
    JWT_SECRET=replace-with-a-64-hex-character-random-secret
    JWT_EXPIRES_IN=1h
    BCRYPT_ROUNDS=12
+   GOOGLE_CLIENT_ID=
    DATABASE_URL=
    DATABASE_SSL_CA_PATH=
    ```
@@ -76,6 +77,7 @@ glusync/
    ```env
    # Base URL for GluSync API requests ('/api' uses Vite's dev proxy to http://localhost:5000)
    VITE_API_URL=/api
+   VITE_GOOGLE_CLIENT_ID=
    ```
 
    When `VITE_API_URL` is unset in local development, Axios uses relative `/api` paths proxied by Vite to `http://localhost:5000`.
@@ -115,7 +117,10 @@ npm run dev
 
 - `POST /api/auth/register` — Register with `name`, `email`, `password` (returns `201` `{ user }`, rate limit `5/15m`).
 - `POST /api/auth/login` — Log in with `email`, `password` (returns `200` `{ token, user }`, rate limit `10/15m`).
+- `POST /api/auth/google` — Authenticate with a Google Identity Services ID token `{ credential }` (returns `200` `{ token, user }`, `409` on password-account email collision).
 - `GET /api/auth/me` — Protected profile endpoint (`Authorization: Bearer <token>`).
+
+See [docs/GOOGLE_AUTHENTICATION.md](docs/GOOGLE_AUTHENTICATION.md) for Google Cloud setup and [docs/MANUAL_VERIFICATION_GUIDE.md](docs/MANUAL_VERIFICATION_GUIDE.md) for step-by-step manual testing.
 
 ## Demo Seed & Fictional Credentials
 
