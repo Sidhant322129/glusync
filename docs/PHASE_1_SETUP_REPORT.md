@@ -33,6 +33,8 @@ Key deliverables completed:
 ```text
 glusync/
 ├── backend/
+│   ├── certs/
+│   │   └── prod-ca-2021.crt      (Supabase Root CA certificate)
 │   ├── src/
 │   │   ├── config/
 │   │   │   ├── db.js
@@ -51,6 +53,8 @@ glusync/
 ├── docs/
 │   └── PHASE_1_SETUP_REPORT.md
 ├── frontend/
+│   ├── certs/
+│   │   └── prod-ca-2021.crt      (Supabase Root CA certificate)
 │   ├── src/
 │   │   ├── api/
 │   │   │   └── client.js
@@ -155,13 +159,15 @@ git diff --check
 
 ## 9. Live PostgreSQL Connectivity Results
 
-- **Result:** **FAIL** (blocked by missing Supabase Root CA certificate under strict TLS)
-- **Observed Output:** `{"configured":true,"connected":false,"message":"Database connection unavailable"}`
-- **Root Cause:** With strict TLS verification enforced (`rejectUnauthorized: true`, never `false`), Node.js threw `SELF_SIGNED_CERT_IN_CHAIN` against the Supabase Session pooler because the Supabase Root CA (`prod-ca-2021.crt`) is not yet present locally and `DATABASE_SSL_CA_PATH` is not configured.
+- **Result:** **PASS**
+- **Certificate Verified:** `backend/certs/prod-ca-2021.crt` (1,367 bytes) loaded via `DATABASE_SSL_CA_PATH` with `rejectUnauthorized: true` (strict TLS and hostname verification enforced).
+- **Live `SELECT 1` Output:** `{"configured":true,"connected":true,"message":"Connected to PostgreSQL"}`
 - **Live HTTP Endpoint Verification:**
   - `GET http://localhost:5000/health` → **PASS** (`200 OK`, `{"status":"ok","service":"glusync-api",...}`)
-  - `GET http://localhost:5000/health/ready` → **PASS** (correctly returned HTTP `503` when DB TLS verification failed)
-  - `GET http://localhost:5173/api/health` (Vite proxy → Express) → **PASS** (`200 OK`, sanitized `database.connected: false`)
+  - `GET http://localhost:5000/health/ready` → **PASS** (`200 OK`, `{"status":"ready","service":"glusync-api",...,"database":{"configured":true,"connected":true,"message":"Connected to PostgreSQL"}}`)
+  - `GET http://localhost:5000/api/health` → **PASS** (`200 OK`, `{"status":"ok","service":"glusync-api","tagline":"Stay in sync with your health.",...,"database":{"configured":true,"connected":true,"message":"Connected to PostgreSQL"}}`)
+  - `GET http://localhost:5173/` → **PASS** (`200 OK`)
+  - `GET http://localhost:5173/api/health` (Vite proxy → Express) → **PASS** (`200 OK`, `{"status":"ok","service":"glusync-api",...,"database":{"configured":true,"connected":true,"message":"Connected to PostgreSQL"}}`)
 
 ---
 
@@ -188,7 +194,8 @@ git diff --check
 Branch renamed from `master` to `main`:
 - `cca89fc` — `feat(backend): set up Express API, strict PostgreSQL pool, health probes, and tests`
 - `3a29240` — `feat(frontend): set up React + Vite app with router, Axios client, and health UI`
-- *(Documentation commit created immediately after this report)*
+- `1c1e35c` — `docs: update README and add Phase 1 setup and verification report`
+- *(TLS CA & verification update committed immediately after this report)*
 
 ---
 
@@ -201,8 +208,7 @@ Branch renamed from `master` to `main`:
 
 ## 14. Outstanding Issues
 
-1. **Live Supabase TLS CA Certificate:** Download `prod-ca-2021.crt` from Supabase Dashboard (**Project Settings → Database → SSL Configuration**), save it locally (e.g., `backend/certs/prod-ca-2021.crt`, gitignored or non-secret), and set `DATABASE_SSL_CA_PATH` in `backend/.env` to re-verify live `SELECT 1` and `GET /health/ready` (`200`).
-2. **Chrome Remote Debugging:** Enable remote debugging (`chrome://inspect/#remote-debugging`) if automated browser UI inspection is needed.
+1. **Chrome Remote Debugging:** Interactive Chrome DevTools inspection remains **BLOCKED** until Chrome remote debugging (`chrome://inspect/#remote-debugging`) is enabled; Vite proxy and API connectivity were verified via PowerShell `Invoke-RestMethod` (`200 OK`).
 
 ---
 
@@ -210,12 +216,12 @@ Branch renamed from `master` to `main`:
 
 - [x] Environment variables validated without printing secrets
 - [x] `backend/.env` ignored and untracked by Git
-- [x] Strict PostgreSQL SSL (`rejectUnauthorized: true`) and bounded pool configured
-- [x] `GET /health`, `GET /health/ready` (503 on DB failure), and `GET /api/health` implemented
-- [x] Frontend Axios configured with `VITE_API_URL` + Retry UI state
+- [x] Strict PostgreSQL SSL (`rejectUnauthorized: true` + `prod-ca-2021.crt`) and bounded pool configured
+- [x] `GET /health`, `GET /health/ready` (`200` when connected, `503` on DB failure), and `GET /api/health` implemented and verified
+- [x] Live Supabase `SELECT 1` passing (`Connected to PostgreSQL`)
+- [x] Frontend Axios configured with `VITE_API_URL` + Retry UI state, and Vite `/api/health` proxy verified
 - [x] 11/11 automated backend tests passing
 - [x] Backend and frontend ESLint passing; Vite production build passing
-- [ ] Live Supabase `SELECT 1` passing (blocked pending `prod-ca-2021.crt` CA file)
 - [ ] Interactive Chrome DevTools check (blocked pending Chrome remote debugging)
 - [x] Branch renamed to `main` and local commits created (not pushed to GitHub)
 - [x] `README.md` and `docs/PHASE_1_SETUP_REPORT.md` completed

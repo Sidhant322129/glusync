@@ -9,6 +9,8 @@ GluSync is a Blood Glucose Tracker web application built with React + Vite, Expr
 ```text
 glusync/
 ├── backend/
+│   ├── certs/
+│   │   └── prod-ca-2021.crt      # Supabase Root CA certificate (public trust material)
 │   ├── src/
 │   │   ├── config/
 │   │   │   ├── db.js             # Bounded pg.Pool, strict TLS, SELECT 1 health check
