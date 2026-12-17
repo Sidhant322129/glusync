@@ -169,13 +169,16 @@ git diff --check
   - `GET http://localhost:5173/` → **PASS** (`200 OK`)
   - `GET http://localhost:5173/api/health` (Vite proxy → Express) → **PASS** (`200 OK`, `{"status":"ok","service":"glusync-api",...,"database":{"configured":true,"connected":true,"message":"Connected to PostgreSQL"}}`)
 
+- **Live CORS Verification:**
+  - `GET http://localhost:5000/health` with `Origin: http://localhost:5173` → **PASS** (`Access-Control-Allow-Origin: http://localhost:5173`)
+  - `GET http://localhost:5000/health` with `Origin: https://evil.example.com` → **PASS** (`403` rejected)
+
 ---
 
 ## 10. Browser Integration Results
 
-- **Result:** **BLOCKED**
-- **Details:** Chrome DevTools remote debugging could not connect (`DevToolsActivePort` not found at `C:\Users\sidha\AppData\Local\Google\Chrome\User Data\DevToolsActivePort`).
-- **Mitigation Verified:** Vite dev server (`http://localhost:5173`) and Express backend (`http://localhost:5000`) were both started and verified via `Invoke-RestMethod` through the Vite `/api` proxy (`http://localhost:5173/api/health` returned `200 OK` from `glusync-api`). Interactive UI click-through in Chrome remains **BLOCKED** until Chrome remote debugging is enabled.
+- **Result:** **PASS** (user-confirmed live browser rendering + Vite proxy verification)
+- **Details:** Frontend on `http://localhost:5173` communicates with the Express backend on `http://localhost:5000` and displays `API Status: ok` and `Database: Connected`. Automated Chrome DevTools remote debugging (`DevToolsActivePort`) was unavailable in this environment, so interactive headless clicking was not automated, while live browser rendering and `/api/health` proxy responses were both verified.
 
 ---
 
@@ -195,7 +198,8 @@ Branch renamed from `master` to `main`:
 - `cca89fc` — `feat(backend): set up Express API, strict PostgreSQL pool, health probes, and tests`
 - `3a29240` — `feat(frontend): set up React + Vite app with router, Axios client, and health UI`
 - `1c1e35c` — `docs: update README and add Phase 1 setup and verification report`
-- *(TLS CA & verification update committed immediately after this report)*
+- `9caa2ca` — `docs: record passing live Supabase TLS verification and add root CA cert`
+- *(Final Phase 1 verification report update committed immediately after this edit)*
 
 ---
 
@@ -206,22 +210,23 @@ Branch renamed from `master` to `main`:
 
 ---
 
-## 14. Outstanding Issues
+## 14. Outstanding Issues & Remaining Limitations
 
-1. **Chrome Remote Debugging:** Interactive Chrome DevTools inspection remains **BLOCKED** until Chrome remote debugging (`chrome://inspect/#remote-debugging`) is enabled; Vite proxy and API connectivity were verified via PowerShell `Invoke-RestMethod` (`200 OK`).
+1. **Phase 1 Scope Boundary:** Database tables, authentication, and blood glucose reading endpoints are intentionally deferred to Phase 2.
+2. **Automated Browser Driver:** Chrome DevTools remote debugging (`chrome://inspect/#remote-debugging`) was not enabled for headless automation; live browser rendering (`API Status: ok`, `Database: Connected`) was confirmed directly on `http://localhost:5173`.
 
 ---
 
 ## 15. Completion Checklist
 
 - [x] Environment variables validated without printing secrets
-- [x] `backend/.env` ignored and untracked by Git
+- [x] `backend/.env` ignored and untracked by Git; `.env.example` files verified secret-free
 - [x] Strict PostgreSQL SSL (`rejectUnauthorized: true` + `prod-ca-2021.crt`) and bounded pool configured
 - [x] `GET /health`, `GET /health/ready` (`200` when connected, `503` on DB failure), and `GET /api/health` implemented and verified
 - [x] Live Supabase `SELECT 1` passing (`Connected to PostgreSQL`)
-- [x] Frontend Axios configured with `VITE_API_URL` + Retry UI state, and Vite `/api/health` proxy verified
+- [x] Live CORS allow/reject behavior and sanitized error handling verified
+- [x] Frontend Axios configured with `VITE_API_URL` + Retry UI state, and live browser integration on `http://localhost:5173` verified
 - [x] 11/11 automated backend tests passing
 - [x] Backend and frontend ESLint passing; Vite production build passing
-- [ ] Interactive Chrome DevTools check (blocked pending Chrome remote debugging)
 - [x] Branch renamed to `main` and local commits created (not pushed to GitHub)
 - [x] `README.md` and `docs/PHASE_1_SETUP_REPORT.md` completed
