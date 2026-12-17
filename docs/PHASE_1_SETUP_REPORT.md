@@ -162,6 +162,7 @@ git diff --check
 - **Result:** **PASS**
 - **Certificate Verified:** `backend/certs/prod-ca-2021.crt` (1,367 bytes) loaded via `DATABASE_SSL_CA_PATH` with `rejectUnauthorized: true` (strict TLS and hostname verification enforced).
 - **Live `SELECT 1` Output:** `{"configured":true,"connected":true,"message":"Connected to PostgreSQL"}`
+- **Post-Rotation Re-Verification (2026-12-17T12:09:27Z):** **PASS** — After Supabase password rotation, restarted backend loaded updated `backend/.env` and passed `SELECT 1`, `GET /health` (`200`), `GET /health/ready` (`200`, `connected: true`), `GET /api/health` (`200`, `connected: true`), and Vite proxy `GET http://localhost:5173/api/health` (`200`, `connected: true`) with strict TLS (`rejectUnauthorized: true`).
 - **Live HTTP Endpoint Verification:**
   - `GET http://localhost:5000/health` → **PASS** (`200 OK`, `{"status":"ok","service":"glusync-api",...}`)
   - `GET http://localhost:5000/health/ready` → **PASS** (`200 OK`, `{"status":"ready","service":"glusync-api",...,"database":{"configured":true,"connected":true,"message":"Connected to PostgreSQL"}}`)
