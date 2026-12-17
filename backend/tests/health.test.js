@@ -154,6 +154,28 @@ describe('GluSync API Phase 1 endpoints', () => {
     assert.equal(response.body.error, 'Origin not allowed by CORS');
   });
 
+  it('supports comma-separated CORS allowlist, OPTIONS preflight, and no-Origin requests', async () => {
+    const app = createApp({
+      corsOrigin: 'http://localhost:5173, http://localhost:5174',
+    });
+
+    const allowed5174 = await request(app)
+      .get('/health')
+      .set('Origin', 'http://localhost:5174');
+    assert.equal(allowed5174.status, 200);
+    assert.equal(allowed5174.headers['access-control-allow-origin'], 'http://localhost:5174');
+
+    const preflight = await request(app)
+      .options('/api/auth/register')
+      .set('Origin', 'http://localhost:5173')
+      .set('Access-Control-Request-Method', 'POST');
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers['access-control-allow-origin'], 'http://localhost:5173');
+
+    const noOrigin = await request(app).get('/health');
+    assert.equal(noOrigin.status, 200);
+  });
+
   it('GET /api/unknown returns 404 JSON payload', async () => {
     const app = createApp();
     const response = await request(app).get('/api/unknown');
