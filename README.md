@@ -74,7 +74,8 @@ glusync/
 2. Optionally configure `frontend/.env` (see `frontend/.env.example`):
 
    ```env
-   VITE_API_URL=http://localhost:5000
+   # Base URL for GluSync API requests ('/api' uses Vite's dev proxy to http://localhost:5000)
+   VITE_API_URL=/api
    ```
 
    When `VITE_API_URL` is unset in local development, Axios uses relative `/api` paths proxied by Vite to `http://localhost:5000`.
@@ -152,6 +153,16 @@ All `/api/reports/*` endpoints require `Authorization: Bearer <token>` and retur
 
 Empty periods return `200 OK` with `null` statistics, `count: 0`, and `"No readings available for this period."`.
 
+## Frontend Routes & Features (Phase 6)
+
+Built with React 19, Tailwind CSS v4, Vanilla CSS design tokens, Anime.js v5, Lucide React, Axios, and React Router:
+
+- `/login` & `/register` — Public authentication pages (including fictional Demo Login for `demo@example.com` / `GluSyncDemo@2026`).
+- `/dashboard` — Daily progress (`n/4`), daily summary stats, 4 chronological slots, and monthly overviews.
+- `/readings` — Date-filtered 4-slot view + full reading history with Add, Edit, and Delete confirmation.
+- `/reports` — Daily, Month-to-Date, and Previous Calendar Month reports with 1-decimal averages and empty states.
+- `/profile` — Authenticated account details and logout.
+
 ## Automated Verification
 
 Backend unit tests (`node --test` + `supertest`) and linting:
@@ -170,10 +181,11 @@ npm run db:migrate
 $env:RUN_DB_INTEGRATION_TESTS='true'; npm run test:db
 ```
 
-Frontend linting and production build:
+Frontend tests, linting, and production build:
 
 ```powershell
 cd frontend
+npm test
 npm run lint
 npm run build
 ```
