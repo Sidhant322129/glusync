@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { createAuthRouter } from './routes/auth.routes.js';
 import { createHealthRouters } from './routes/health.routes.js';
+import { createReadingRouter } from './routes/reading.routes.js';
 
 /**
  * Builds and configures the Express application instance.
@@ -13,7 +14,12 @@ import { createHealthRouters } from './routes/health.routes.js';
  * @param {object} [options.authOptions]
  * @returns {import('express').Express}
  */
-export function createApp({ dbHealthCheck, corsOrigin = env.corsOrigin, authOptions } = {}) {
+export function createApp({
+  dbHealthCheck,
+  corsOrigin = env.corsOrigin,
+  authOptions,
+  readingOptions,
+} = {}) {
   const app = express();
   const allowedOrigins = corsOrigin
     .split(',')
@@ -48,6 +54,7 @@ export function createApp({ dbHealthCheck, corsOrigin = env.corsOrigin, authOpti
   app.use('/health', livenessRouter);
   app.use('/api/health', apiHealthRouter);
   app.use('/api/auth', createAuthRouter(authOptions));
+  app.use('/api/readings', createReadingRouter(readingOptions));
 
   app.use((req, res) => {
     res.status(404).json({
@@ -73,7 +80,9 @@ export function createApp({ dbHealthCheck, corsOrigin = env.corsOrigin, authOpti
     const message = statusCode >= 500 ? 'Internal Server Error' : err.message;
 
     return res.status(statusCode).json({
+      success: false,
       error: message,
+      message,
     });
   });
 

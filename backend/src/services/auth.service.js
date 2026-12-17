@@ -1,18 +1,10 @@
 import bcrypt from 'bcrypt';
 import { getPool } from '../config/db.js';
 import { env } from '../config/env.js';
+import { AppError } from '../utils/errors.js';
 import { signAccessToken } from '../utils/jwt.js';
 
-export class AppError extends Error {
-  /**
-   * @param {string} message
-   * @param {number} statusCode
-   */
-  constructor(message, statusCode) {
-    super(message);
-    this.statusCode = statusCode;
-  }
-}
+export { AppError };
 
 function defaultQuery(text, params) {
   const pool = getPool();
