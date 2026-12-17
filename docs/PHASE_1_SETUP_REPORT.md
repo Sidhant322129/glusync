@@ -1,0 +1,221 @@
+# GluSync — Phase 1 Setup & Verification Report
+
+**Application:** GluSync (*Stay in sync with your health.*)  
+**Type:** Blood Glucose Tracker  
+**Phase:** Phase 1 — Project Setup and Automated Verification  
+**Date:** December 17, 2026  
+
+---
+
+## 1. Implementation Summary
+
+Phase 1 establishes the full-stack foundation for GluSync using ES modules (`"type": "module"`) across both the Node.js 22 LTS + Express.js backend and the React + Vite frontend. No database tables, authentication flows, or domain features were created in this phase.
+
+Key deliverables completed:
+- Express.js API with Helmet security headers, strict origin-checked CORS, 100 KB JSON body limit, centralized 400/413/404/500 error handling, and graceful shutdown.
+- Separate liveness (`GET /health`), readiness (`GET /health/ready`), and frontend-compatible health (`GET /api/health`) endpoints.
+- Bounded `pg.Pool` configuration (`max: 5`, 5s connection/query/statement timeouts, 30s idle timeout) with strict TLS certificate verification (`rejectUnauthorized: true`) and optional `DATABASE_SSL_CA_PATH` support.
+- React + Vite frontend with React Router, Axios configured via `VITE_API_URL` (falling back to Vite's `/api` dev proxy), and a System Verification UI supporting loading, success, failure, and retry states.
+- Expanded `node:test` + `supertest` automated test suite (11/11 passing) and ESLint flat configurations for both packages.
+
+---
+
+## 2. Project Architecture
+
+- **Frontend (`frontend/`):** React 19 + Vite 6 SPA served on port `5173` in development. Uses `react-router-dom` for routing and `axios` for API requests. Proxies `/api/*` requests to `http://localhost:5000` when `VITE_API_URL` is unset.
+- **Backend (`backend/`):** Express.js REST API on port `5000`. Validates environment variables on startup, enforces `helmet` and origin-restricted `cors`, and exposes `/health` (liveness), `/health/ready` (readiness), and `/api/health` (legacy/UI compatibility).
+- **Database Layer (`backend/src/config/db.js`):** Connects to Supabase PostgreSQL via `pg.Pool` with strict TLS verification (`rejectUnauthorized: true`) and sanitized error reporting.
+
+---
+
+## 3. Folder Structure
+
+```text
+glusync/
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── db.js
+│   │   │   └── env.js
+│   │   ├── routes/
+│   │   │   └── health.routes.js
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── tests/
+│   │   └── health.test.js
+│   ├── .env                (gitignored, local secrets)
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── package-lock.json
+│   └── package.json
+├── docs/
+│   └── PHASE_1_SETUP_REPORT.md
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   │   └── client.js
+│   │   ├── pages/
+│   │   │   ├── HomePage.jsx
+│   │   │   └── NotFoundPage.jsx
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vite.config.js
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 4. Dependencies
+
+### Backend (`backend/package.json`)
+- **Runtime:** `express` (`^4.21.2`), `pg` (`^8.13.1`), `dotenv` (`^16.4.7`), `helmet` (`^8.0.0`), `cors` (`^2.8.5`)
+- **Dev/Test:** `nodemon` (`^3.1.9`), `supertest` (`^7.0.0`), `eslint` (`^9.18.0`), `@eslint/js` (`^9.18.0`), `globals` (`^15.14.0`)
+
+### Frontend (`frontend/package.json`)
+- **Runtime:** `react` (`^19.0.0`), `react-dom` (`^19.0.0`), `react-router-dom` (`^7.1.5`), `axios` (`^1.7.9`)
+- **Dev/Build:** `vite` (`^6.1.0`), `@vitejs/plugin-react` (`^4.3.4`), `eslint` (`^9.18.0`), `@eslint/js` (`^9.18.0`), `eslint-plugin-react-hooks` (`^5.1.0`), `eslint-plugin-react-refresh` (`^0.4.18`), `globals` (`^15.14.0`)
+
+---
+
+## 5. Environment Configuration (Without Secrets)
+
+### Backend (`backend/.env.example`)
+- `PORT`: HTTP server port (default `5000`, validated integer `1–65535`)
+- `NODE_ENV`: Runtime environment (`development`, `test`, `production`)
+- `CORS_ORIGIN`: Comma-separated allowed origins (default `http://localhost:5173`)
+- `DATABASE_URL`: PostgreSQL connection string (required at server startup; validated for `postgres://` or `postgresql://` scheme)
+- `DATABASE_SSL_CA_PATH`: Optional path to Supabase Root CA certificate (`prod-ca-2021.crt`) for TLS chain verification
+
+### Frontend (`frontend/.env.example`)
+- `VITE_API_URL`: Optional backend base URL for deployed environments (defaults to `""` to use Vite's `/api` proxy in local dev)
+
+---
+
+## 6. Actual Commands Executed
+
+```powershell
+# Backend tests & lint
+Set-Location backend; npm test; if ($LASTEXITCODE -eq 0) { npm run lint }
+
+# Frontend lint & production build
+Set-Location frontend; npm run lint; if ($LASTEXITCODE -eq 0) { npm run build }
+
+# Live PostgreSQL SELECT 1 check (outside sandbox for network access)
+Set-Location backend; node -e "import('./src/config/db.js').then(async ({ checkDatabaseHealth, closePool }) => { const res = await checkDatabaseHealth(); console.log(JSON.stringify(res)); await closePool(); })"
+
+# Live HTTP endpoint & Vite proxy check
+Invoke-RestMethod http://localhost:5000/health | ConvertTo-Json -Compress
+Invoke-WebRequest http://localhost:5000/health/ready -UseBasicParsing
+Invoke-RestMethod http://localhost:5173/api/health | ConvertTo-Json -Compress
+
+# Git verification
+git check-ignore -v backend/.env
+git status -u
+git diff --check
+```
+
+---
+
+## 7. Automated Test Counts
+
+- **Result:** **PASS**
+- **Command:** `npm test` (`node --test tests/**/*.test.js`) in `backend/`
+- **Counts:** 11 tests, 1 suite, **11 passed**, 0 failed, 0 skipped
+- **Covered Cases (with mocked DB dependencies):**
+  1. `GET /` returns API metadata (`200`)
+  2. `GET /health` returns `200` independently of database state
+  3. `GET /health/ready` returns `200` when database is connected
+  4. `GET /health/ready` returns `503` when database is unavailable
+  5. `GET /api/health` returns service and database health status (`200`)
+  6. Unexpected database errors are sanitized without leaking credentials
+  7. Invalid JSON payloads return `400`
+  8. Oversized request bodies (>100 KB) return `413`
+  9. Configured CORS origin is allowed (`Access-Control-Allow-Origin` set)
+  10. Unauthorized CORS origin is rejected (`403`, no `Access-Control-Allow-Origin`)
+  11. Unknown routes return `404` JSON payload
+
+---
+
+## 8. Lint and Build Results
+
+| Check | Command | Result | Details |
+| :--- | :--- | :--- | :--- |
+| Backend ESLint | `cd backend; npm run lint` | **PASS** | 0 errors, 0 warnings |
+| Frontend ESLint | `cd frontend; npm run lint` | **PASS** | 0 errors, 0 warnings |
+| Frontend Build | `cd frontend; npm run build` | **PASS** | Vite production bundle built to `frontend/dist/` (103 modules) |
+
+---
+
+## 9. Live PostgreSQL Connectivity Results
+
+- **Result:** **FAIL** (blocked by missing Supabase Root CA certificate under strict TLS)
+- **Observed Output:** `{"configured":true,"connected":false,"message":"Database connection unavailable"}`
+- **Root Cause:** With strict TLS verification enforced (`rejectUnauthorized: true`, never `false`), Node.js threw `SELF_SIGNED_CERT_IN_CHAIN` against the Supabase Session pooler because the Supabase Root CA (`prod-ca-2021.crt`) is not yet present locally and `DATABASE_SSL_CA_PATH` is not configured.
+- **Live HTTP Endpoint Verification:**
+  - `GET http://localhost:5000/health` → **PASS** (`200 OK`, `{"status":"ok","service":"glusync-api",...}`)
+  - `GET http://localhost:5000/health/ready` → **PASS** (correctly returned HTTP `503` when DB TLS verification failed)
+  - `GET http://localhost:5173/api/health` (Vite proxy → Express) → **PASS** (`200 OK`, sanitized `database.connected: false`)
+
+---
+
+## 10. Browser Integration Results
+
+- **Result:** **BLOCKED**
+- **Details:** Chrome DevTools remote debugging could not connect (`DevToolsActivePort` not found at `C:\Users\sidha\AppData\Local\Google\Chrome\User Data\DevToolsActivePort`).
+- **Mitigation Verified:** Vite dev server (`http://localhost:5173`) and Express backend (`http://localhost:5000`) were both started and verified via `Invoke-RestMethod` through the Vite `/api` proxy (`http://localhost:5173/api/health` returned `200 OK` from `glusync-api`). Interactive UI click-through in Chrome remains **BLOCKED** until Chrome remote debugging is enabled.
+
+---
+
+## 11. Security Verification
+
+- **Secret Exclusion (`git check-ignore -v backend/.env`):** **PASS** — `.gitignore:7:.env` ignores `backend/.env`; `git status -u` confirms `.env`, `node_modules/`, and `dist/` are excluded while `.env.example` and `package-lock.json` are tracked.
+- **TLS Certificate Verification:** **PASS** — `rejectUnauthorized: true` is strictly enforced for all non-local PostgreSQL connections; `rejectUnauthorized: false` is never used.
+- **Error Sanitization:** **PASS** — `db.js` and `health.routes.js` return sanitized messages (`Database connection unavailable`) and never expose connection strings or raw driver errors.
+- **HTTP Hardening:** **PASS** — `helmet()`, strict origin-checked `cors()`, and `express.json({ limit: '100kb' })` are active.
+- **Whitespace Check (`git diff --check`):** **PASS** — 0 issues.
+
+---
+
+## 12. Git Commit Hashes
+
+Branch renamed from `master` to `main`:
+- `cca89fc` — `feat(backend): set up Express API, strict PostgreSQL pool, health probes, and tests`
+- `3a29240` — `feat(frontend): set up React + Vite app with router, Axios client, and health UI`
+- *(Documentation commit created immediately after this report)*
+
+---
+
+## 13. Assumptions
+
+- Node.js 22.18.0 LTS and npm 11.9.0 are installed on Windows PowerShell.
+- Supabase PostgreSQL requires `prod-ca-2021.crt` (downloadable from the Supabase Dashboard) when strict TLS (`rejectUnauthorized: true`) is enforced.
+
+---
+
+## 14. Outstanding Issues
+
+1. **Live Supabase TLS CA Certificate:** Download `prod-ca-2021.crt` from Supabase Dashboard (**Project Settings → Database → SSL Configuration**), save it locally (e.g., `backend/certs/prod-ca-2021.crt`, gitignored or non-secret), and set `DATABASE_SSL_CA_PATH` in `backend/.env` to re-verify live `SELECT 1` and `GET /health/ready` (`200`).
+2. **Chrome Remote Debugging:** Enable remote debugging (`chrome://inspect/#remote-debugging`) if automated browser UI inspection is needed.
+
+---
+
+## 15. Completion Checklist
+
+- [x] Environment variables validated without printing secrets
+- [x] `backend/.env` ignored and untracked by Git
+- [x] Strict PostgreSQL SSL (`rejectUnauthorized: true`) and bounded pool configured
+- [x] `GET /health`, `GET /health/ready` (503 on DB failure), and `GET /api/health` implemented
+- [x] Frontend Axios configured with `VITE_API_URL` + Retry UI state
+- [x] 11/11 automated backend tests passing
+- [x] Backend and frontend ESLint passing; Vite production build passing
+- [ ] Live Supabase `SELECT 1` passing (blocked pending `prod-ca-2021.crt` CA file)
+- [ ] Interactive Chrome DevTools check (blocked pending Chrome remote debugging)
+- [x] Branch renamed to `main` and local commits created (not pushed to GitHub)
+- [x] `README.md` and `docs/PHASE_1_SETUP_REPORT.md` completed

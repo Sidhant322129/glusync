@@ -1,0 +1,123 @@
+# GluSync
+
+**Stay in sync with your health.**
+
+GluSync is a Blood Glucose Tracker web application built with React + Vite, Express.js, and Supabase PostgreSQL.
+
+## Phase 1 Architecture
+
+```text
+glusync/
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── db.js             # Bounded pg.Pool, strict TLS, SELECT 1 health check
+│   │   │   └── env.js            # Environment variable validation (dotenv)
+│   │   ├── routes/
+│   │   │   └── health.routes.js  # /health, /health/ready, and /api/health
+│   │   ├── app.js                # Express app factory (Helmet, CORS, 100kb JSON, errors)
+│   │   └── server.js             # HTTP server & graceful shutdown
+│   ├── tests/
+│   │   └── health.test.js        # Supertest + node:test API verification (11 tests)
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── package-lock.json
+│   └── package.json
+├── docs/
+│   └── PHASE_1_SETUP_REPORT.md
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   │   └── client.js         # Axios HTTP client (VITE_API_URL + Vite /api proxy)
+│   │   ├── pages/
+│   │   │   ├── HomePage.jsx      # Phase 1 landing & live API health check with retry
+│   │   │   └── NotFoundPage.jsx
+│   │   ├── App.jsx               # React Router configuration
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vite.config.js
+├── .gitignore
+└── README.md
+```
+
+## Prerequisites
+
+- Node.js 22 LTS
+- npm
+- Supabase PostgreSQL connection string and Supabase Root CA certificate (`prod-ca-2021.crt`) for strict TLS verification (`rejectUnauthorized: true`)
+
+## Environment Setup
+
+1. Configure backend environment variables in `backend/.env` (see `backend/.env.example`):
+
+   ```env
+   PORT=5000
+   NODE_ENV=development
+   CORS_ORIGIN=http://localhost:5173
+   DATABASE_URL=
+   DATABASE_SSL_CA_PATH=
+   ```
+
+   Download `prod-ca-2021.crt` from your Supabase Dashboard (**Project Settings → Database → SSL Configuration**) and set `DATABASE_SSL_CA_PATH` (or `NODE_EXTRA_CA_CERTS`) so `pg.Pool` verifies the Supabase certificate chain with `rejectUnauthorized: true`.
+
+2. Optionally configure `frontend/.env` (see `frontend/.env.example`):
+
+   ```env
+   VITE_API_URL=http://localhost:5000
+   ```
+
+   When `VITE_API_URL` is unset in local development, Axios uses relative `/api` paths proxied by Vite to `http://localhost:5000`.
+
+## API Endpoints (Phase 1)
+
+- `GET /`: API metadata (`name`, `tagline`, `version`).
+- `GET /health`: Independent liveness probe (does not depend on the database).
+- `GET /health/ready`: Readiness probe executing `SELECT 1` (returns `200` when connected, `503` when unavailable).
+- `GET /api/health`: Frontend compatibility health endpoint returning service status and sanitized database status.
+
+## Running Locally (PowerShell)
+
+Start the backend API:
+
+```powershell
+cd backend
+npm install
+npm run dev
+```
+
+Start the frontend app in a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:5000`
+- Liveness: `http://localhost:5000/health`
+- Readiness: `http://localhost:5000/health/ready`
+- Frontend-compatible health: `http://localhost:5000/api/health`
+
+## Automated Verification
+
+Backend tests (`node --test` + `supertest`) and linting:
+
+```powershell
+cd backend
+npm test
+npm run lint
+```
+
+Frontend linting and production build:
+
+```powershell
+cd frontend
+npm run lint
+npm run build
+```
