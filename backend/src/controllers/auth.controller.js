@@ -16,6 +16,17 @@ export function createAuthController(authService) {
     async login(req, res, next) {
       try {
         const result = await authService.login(req.body);
+        res.set('Cache-Control', 'no-store');
+        return res.status(200).json(result);
+      } catch (error) {
+        return next(error);
+      }
+    },
+
+    async google(req, res, next) {
+      try {
+        const result = await authService.loginWithGoogle(req.body);
+        res.set('Cache-Control', 'no-store');
         return res.status(200).json(result);
       } catch (error) {
         return next(error);

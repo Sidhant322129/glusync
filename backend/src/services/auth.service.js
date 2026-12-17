@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { getPool } from '../config/db.js';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/errors.js';
+import { createGoogleTokenVerifier } from '../utils/googleAuth.js';
 import { signAccessToken } from '../utils/jwt.js';
 
 export { AppError };
@@ -31,12 +32,16 @@ function sanitizeUser(row) {
  * @param {number} [options.bcryptRounds]
  * @param {string} [options.jwtSecret]
  * @param {string} [options.jwtExpiresIn]
+ * @param {string} [options.googleClientId]
+ * @param {(credential: string, clientId: string) => Promise<{ sub: string, email: string, name: string }>} [options.verifyGoogleToken]
  */
 export function createAuthService({
   queryFn = defaultQuery,
   bcryptRounds = env.bcryptRounds,
   jwtSecret,
   jwtExpiresIn,
+  googleClientId,
+  verifyGoogleToken = createGoogleTokenVerifier(),
 } = {}) {
   let dummyHashPromise = null;
 
@@ -45,6 +50,17 @@ export function createAuthService({
       dummyHashPromise = bcrypt.hash('glusync-dummy-timing-guard', bcryptRounds);
     }
     return dummyHashPromise;
+  }
+
+  function issueTokenForUser(user) {
+    const token = signAccessToken(user.id, {
+      secret: jwtSecret || env.jwtSecret,
+      expiresIn: jwtExpiresIn || env.jwtExpiresIn,
+    });
+    return {
+      token,
+      user: sanitizeUser(user),
+    };
   }
 
   return {
@@ -74,7 +90,7 @@ export function createAuthService({
 
     /**
      * Authenticates a user and returns a signed HS256 JWT plus safe user details.
-     * Performs a dummy bcrypt comparison when the email does not exist.
+     * Performs a dummy bcrypt comparison when the email does not exist or has no password_hash.
      */
     async login({ email, password }) {
       const result = await queryFn(
@@ -85,7 +101,7 @@ export function createAuthService({
       );
 
       const user = result.rows[0];
-      if (!user) {
+      if (!user || !user.password_hash) {
         const dummyHash = await getDummyHash();
         await bcrypt.compare(password, dummyHash);
         throw new AppError('Invalid email or password.', 401);
@@ -96,15 +112,93 @@ export function createAuthService({
         throw new AppError('Invalid email or password.', 401);
       }
 
-      const token = signAccessToken(user.id, {
-        secret: jwtSecret || env.jwtSecret,
-        expiresIn: jwtExpiresIn || env.jwtExpiresIn,
-      });
+      return issueTokenForUser(user);
+    },
 
-      return {
-        token,
-        user: sanitizeUser(user),
-      };
+    /**
+     * Verifies a Google ID token and authenticates or creates a Google-only account
+     * using a conservative collision policy (never silently links password accounts).
+     */
+    async loginWithGoogle({ credential }) {
+      const activeClientId = googleClientId !== undefined ? googleClientId : env.googleClientId;
+      if (!activeClientId) {
+        throw new AppError('Google authentication is not configured.', 503);
+      }
+
+      const verified = await verifyGoogleToken(credential, activeClientId);
+
+      // 1. Existing user by verified Google subject
+      const bySub = await queryFn(
+        `SELECT id, name, email, password_hash, google_sub, created_at, updated_at
+         FROM public.users
+         WHERE google_sub = $1`,
+        [verified.sub]
+      );
+      if (bySub.rows.length > 0) {
+        return issueTokenForUser(bySub.rows[0]);
+      }
+
+      // 2. Check for existing account with the same normalized email
+      const byEmail = await queryFn(
+        `SELECT id, name, email, password_hash, google_sub, created_at, updated_at
+         FROM public.users
+         WHERE email = $1`,
+        [verified.email]
+      );
+      if (byEmail.rows.length > 0) {
+        const existing = byEmail.rows[0];
+        if (!existing.google_sub) {
+          throw new AppError(
+            'An account with this email already exists. Please sign in using your email and password.',
+            409
+          );
+        }
+        throw new AppError(
+          'An account with this email already exists. Please sign in using your existing method.',
+          409
+        );
+      }
+
+      // 3. Create new Google-only account (password_hash = NULL)
+      try {
+        const inserted = await queryFn(
+          `INSERT INTO public.users (name, email, google_sub)
+           VALUES ($1, $2, $3)
+           RETURNING id, name, email, created_at, updated_at`,
+          [verified.name, verified.email, verified.sub]
+        );
+        return issueTokenForUser(inserted.rows[0]);
+      } catch (error) {
+        if (error?.code === '23505') {
+          if (error.constraint === 'users_google_sub_unique') {
+            const retrySub = await queryFn(
+              `SELECT id, name, email, created_at, updated_at
+               FROM public.users
+               WHERE google_sub = $1`,
+              [verified.sub]
+            );
+            if (retrySub.rows.length > 0) {
+              return issueTokenForUser(retrySub.rows[0]);
+            }
+          }
+          if (error.constraint === 'users_email_unique') {
+            const retryEmail = await queryFn(
+              `SELECT id, name, email, google_sub, created_at, updated_at
+               FROM public.users
+               WHERE email = $1`,
+              [verified.email]
+            );
+            if (retryEmail.rows[0]?.google_sub === verified.sub) {
+              return issueTokenForUser(retryEmail.rows[0]);
+            }
+            throw new AppError(
+              'An account with this email already exists. Please sign in using your email and password.',
+              409
+            );
+          }
+        }
+        throw error;
+      }
     },
 
     /**

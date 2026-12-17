@@ -6,7 +6,7 @@ import {
   createRegisterLimiter,
 } from '../middleware/rateLimit.middleware.js';
 import { validateBody } from '../middleware/validate.middleware.js';
-import { loginSchema, registerSchema } from '../schemas/auth.schema.js';
+import { googleAuthSchema, loginSchema, registerSchema } from '../schemas/auth.schema.js';
 import { createAuthService } from '../services/auth.service.js';
 
 /**
@@ -18,6 +18,8 @@ export function createAuthRouter({
   bcryptRounds,
   jwtSecret,
   jwtExpiresIn,
+  googleClientId,
+  verifyGoogleToken,
   registerLimiterOptions,
   loginLimiterOptions,
 } = {}) {
@@ -27,6 +29,8 @@ export function createAuthRouter({
     bcryptRounds,
     jwtSecret,
     jwtExpiresIn,
+    googleClientId,
+    verifyGoogleToken,
   });
   const controller = createAuthController(authService);
   const authenticate = createAuthMiddleware({ jwtSecret });
@@ -45,6 +49,13 @@ export function createAuthRouter({
     loginLimiter,
     validateBody(loginSchema),
     controller.login
+  );
+
+  router.post(
+    '/google',
+    loginLimiter,
+    validateBody(googleAuthSchema),
+    controller.google
   );
 
   router.get('/me', authenticate, controller.me);

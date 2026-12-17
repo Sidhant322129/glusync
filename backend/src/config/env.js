@@ -52,6 +52,7 @@ export function loadEnv({
   const appTimezone = (process.env.APP_TIMEZONE || 'Asia/Kolkata').trim();
   const databaseUrl = (process.env.DATABASE_URL || '').trim();
   const databaseSslCaPath = (process.env.DATABASE_SSL_CA_PATH || '').trim();
+  const googleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
 
   const jwtSecret = (process.env.JWT_SECRET || '').trim();
   const jwtExpiresIn = (process.env.JWT_EXPIRES_IN || '1h').trim();
@@ -95,6 +96,7 @@ export function loadEnv({
     appTimezone,
     databaseUrl,
     databaseSslCaPath,
+    googleClientId,
     jwtSecret,
     jwtExpiresIn,
     bcryptRounds,

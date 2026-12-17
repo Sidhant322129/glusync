@@ -59,3 +59,16 @@ export const loginSchema = z
       ),
   })
   .strict();
+
+export const googleAuthSchema = z
+  .object({
+    credential: z
+      .string({
+        required_error: 'Google credential is required.',
+        invalid_type_error: 'Google credential must be a string.',
+      })
+      .trim()
+      .min(1, 'Google credential is required.')
+      .max(8192, 'Google credential is too long.'),
+  })
+  .strict();
