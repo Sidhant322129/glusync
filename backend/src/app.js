@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { createAuthRouter } from './routes/auth.routes.js';
 import { createHealthRouters } from './routes/health.routes.js';
 import { createReadingRouter } from './routes/reading.routes.js';
+import { createReportRouter } from './routes/report.routes.js';
 
 /**
  * Builds and configures the Express application instance.
@@ -19,6 +20,7 @@ export function createApp({
   corsOrigin = env.corsOrigin,
   authOptions,
   readingOptions,
+  reportOptions,
 } = {}) {
   const app = express();
   const allowedOrigins = corsOrigin
@@ -55,6 +57,7 @@ export function createApp({
   app.use('/api/health', apiHealthRouter);
   app.use('/api/auth', createAuthRouter(authOptions));
   app.use('/api/readings', createReadingRouter(readingOptions));
+  app.use('/api/reports', createReportRouter(reportOptions));
 
   app.use((req, res) => {
     res.status(404).json({
