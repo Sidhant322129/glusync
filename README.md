@@ -142,6 +142,16 @@ All `/api/readings` endpoints require `Authorization: Bearer <token>` and return
 
 **Permitted `time_slot` values:** `morning_fasting`, `after_breakfast`, `after_lunch`, `after_dinner` (max 4 readings/day, 1 per slot/day, no future `Asia/Kolkata` dates).
 
+## Reports API (Phase 5)
+
+All `/api/reports/*` endpoints require `Authorization: Bearer <token>` and return `Cache-Control: no-store`. If `?date=YYYY-MM-DD` is omitted, they default to today's `Asia/Kolkata` calendar date:
+
+- `GET /api/reports/daily?date=YYYY-MM-DD` — Summary (`highest`, `lowest`, `average` rounded to 1 decimal, `count`) plus chronological `readings`.
+- `GET /api/reports/month-to-date?date=YYYY-MM-DD` — Summary from the 1st of `date`'s month through `date` inclusive.
+- `GET /api/reports/previous-month?date=YYYY-MM-DD` — Summary for the entire preceding calendar month (not a rolling 30-day window).
+
+Empty periods return `200 OK` with `null` statistics, `count: 0`, and `"No readings available for this period."`.
+
 ## Automated Verification
 
 Backend unit tests (`node --test` + `supertest`) and linting:
