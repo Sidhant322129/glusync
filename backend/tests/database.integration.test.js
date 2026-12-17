@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
+import { buildSampleReadings, DEMO_USER, seedDemoData } from '../scripts/seed.js';
 import { closePool, getPool } from '../src/config/db.js';
 import { loadEnv } from '../src/config/env.js';
 
@@ -512,6 +513,26 @@ describe(
         assert.equal(agg.rows[0].lowest, 95);
         assert.equal(agg.rows[0].average, 122.7);
         assert.equal(agg.rows[0].count, 3);
+      });
+    });
+    it('24. seeds demo user and sample readings idempotently inside rolled-back transaction', async () => {
+      await withRollback(async (client) => {
+        // Ensure clean slate for demo email inside this transaction if already seeded
+        await client.query(`DELETE FROM public.users WHERE email = $1`, [DEMO_USER.email]);
+
+        const firstRun = await seedDemoData(client, { bcryptRounds: 4 });
+        assert.equal(firstRun.createdUser, true);
+        assert.ok(firstRun.insertedReadings >= 16);
+
+        const secondRun = await seedDemoData(client, { bcryptRounds: 4 });
+        assert.equal(secondRun.createdUser, false);
+        assert.equal(secondRun.insertedReadings, 0);
+
+        const jan1Readings = buildSampleReadings('2026-01-01');
+        assert.ok(jan1Readings.some((r) => r.readingDate.startsWith('2025-12-')));
+
+        const leapReadings = buildSampleReadings('2024-03-01');
+        assert.ok(leapReadings.some((r) => r.readingDate.startsWith('2024-02-')));
       });
     });
   }
