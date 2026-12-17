@@ -130,6 +130,18 @@ npm run db:seed
 
 > **Note:** These are fictional development/demo credentials, and GluSync is a hiring-assignment demonstration application, not a clinically validated medical system.
 
+## Glucose Readings API (Phase 4)
+
+All `/api/readings` endpoints require `Authorization: Bearer <token>` and return `Cache-Control: no-store`:
+
+- `POST /api/readings` — Create a reading (`reading_date`, `time_slot`, `glucose_value` integer `40–600`).
+- `GET /api/readings` — List authenticated user's readings (optional `?date=YYYY-MM-DD`).
+- `GET /api/readings/:id` — Retrieve an owned reading (`404` if missing or not owned).
+- `PATCH /api/readings/:id` — Partially update an owned reading.
+- `DELETE /api/readings/:id` — Delete an owned reading (`204` empty body).
+
+**Permitted `time_slot` values:** `morning_fasting`, `after_breakfast`, `after_lunch`, `after_dinner` (max 4 readings/day, 1 per slot/day, no future `Asia/Kolkata` dates).
+
 ## Automated Verification
 
 Backend unit tests (`node --test` + `supertest`) and linting:
