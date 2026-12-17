@@ -9,8 +9,8 @@
     "start": "node src/server.js",
     "db:migrate": "node scripts/migrate.js",
     "db:seed": "node scripts/seed.js",
-    "test": "node --test tests/health.test.js tests/auth.test.js",
-    "test:db": "node --test tests/database.integration.test.js",
+    "test": "node --test tests/health.test.js tests/auth.test.js tests/readings.test.js",
+    "test:db": "node --test tests/database.integration.test.js tests/readings.integration.test.js",
     "lint": "eslint ."
   },
   "dependencies": {
