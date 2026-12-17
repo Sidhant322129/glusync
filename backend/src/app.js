@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { createAuthRouter } from './routes/auth.routes.js';
 import { createHealthRouters } from './routes/health.routes.js';
 
 /**
@@ -9,9 +10,10 @@ import { createHealthRouters } from './routes/health.routes.js';
  * @param {object} [options]
  * @param {() => Promise<{ configured: boolean, connected: boolean, message?: string }>} [options.dbHealthCheck]
  * @param {string} [options.corsOrigin]
+ * @param {object} [options.authOptions]
  * @returns {import('express').Express}
  */
-export function createApp({ dbHealthCheck, corsOrigin = env.corsOrigin } = {}) {
+export function createApp({ dbHealthCheck, corsOrigin = env.corsOrigin, authOptions } = {}) {
   const app = express();
   const allowedOrigins = corsOrigin
     .split(',')
@@ -45,6 +47,7 @@ export function createApp({ dbHealthCheck, corsOrigin = env.corsOrigin } = {}) {
   const { livenessRouter, apiHealthRouter } = createHealthRouters({ dbHealthCheck });
   app.use('/health', livenessRouter);
   app.use('/api/health', apiHealthRouter);
+  app.use('/api/auth', createAuthRouter(authOptions));
 
   app.use((req, res) => {
     res.status(404).json({

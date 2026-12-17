@@ -1,0 +1,34 @@
+/**
+ * Creates Express route handlers for authentication endpoints.
+ * @param {ReturnType<import('../services/auth.service.js').createAuthService>} authService
+ */
+export function createAuthController(authService) {
+  return {
+    async register(req, res, next) {
+      try {
+        const user = await authService.register(req.body);
+        return res.status(201).json({ user });
+      } catch (error) {
+        return next(error);
+      }
+    },
+
+    async login(req, res, next) {
+      try {
+        const result = await authService.login(req.body);
+        return res.status(200).json(result);
+      } catch (error) {
+        return next(error);
+      }
+    },
+
+    async me(req, res, next) {
+      try {
+        const user = await authService.getProfile(req.user.id);
+        return res.status(200).json({ user });
+      } catch (error) {
+        return next(error);
+      }
+    },
+  };
+}
