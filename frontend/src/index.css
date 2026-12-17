@@ -1,0 +1,136 @@
+:root {
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #0f172a;
+  background-color: #f8fafc;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.page-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.hero-card {
+  max-width: 640px;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+h1 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 2.25rem;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #0284c7;
+}
+
+.subtitle {
+  margin: 0.75rem 0 1.75rem;
+  color: #475569;
+}
+
+.status-panel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.status-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.status-panel h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: #1e293b;
+}
+
+.retry-button {
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry-button:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.retry-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status-text {
+  margin: 0;
+  color: #475569;
+}
+
+.status-error {
+  margin: 0;
+  color: #b91c1c;
+  font-weight: 500;
+}
+
+.status-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #334155;
+}
+
+.status-list li + li {
+  margin-top: 0.35rem;
+}
+
+.primary-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #0284c7;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primary-link:hover {
+  text-decoration: underline;
+}
