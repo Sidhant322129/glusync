@@ -10,7 +10,7 @@
     "db:migrate": "node scripts/migrate.js",
     "db:seed": "node scripts/seed.js",
     "test": "node --test tests/health.test.js tests/auth.test.js tests/googleAuth.test.js tests/readings.test.js tests/reports.test.js",
-    "test:db": "node --test tests/database.integration.test.js tests/readings.integration.test.js tests/reports.integration.test.js",
+    "test:db": "node --test tests/database.integration.test.js tests/readings.integration.test.js tests/reports.integration.test.js tests/security.isolation.integration.test.js",
     "lint": "eslint ."
   },
   "dependencies": {
