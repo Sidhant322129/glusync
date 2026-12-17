@@ -62,6 +62,9 @@ glusync/
    NODE_ENV=development
    CORS_ORIGIN=http://localhost:5173
    APP_TIMEZONE=Asia/Kolkata
+   JWT_SECRET=replace-with-a-64-hex-character-random-secret
+   JWT_EXPIRES_IN=1h
+   BCRYPT_ROUNDS=12
    DATABASE_URL=
    DATABASE_SSL_CA_PATH=
    ```
@@ -106,6 +109,26 @@ npm run dev
 - Liveness: `http://localhost:5000/health`
 - Readiness: `http://localhost:5000/health/ready`
 - Frontend-compatible health: `http://localhost:5000/api/health`
+
+## Authentication API (Phase 3)
+
+- `POST /api/auth/register` — Register with `name`, `email`, `password` (returns `201` `{ user }`, rate limit `5/15m`).
+- `POST /api/auth/login` — Log in with `email`, `password` (returns `200` `{ token, user }`, rate limit `10/15m`).
+- `GET /api/auth/me` — Protected profile endpoint (`Authorization: Bearer <token>`).
+
+## Demo Seed & Fictional Credentials
+
+Seed the development database idempotently with a fictional demo user and sample `Asia/Kolkata` readings:
+
+```powershell
+cd backend
+npm run db:seed
+```
+
+- **Demo Email:** `demo@example.com`
+- **Demo Password:** `GluSyncDemo@2026`
+
+> **Note:** These are fictional development/demo credentials, and GluSync is a hiring-assignment demonstration application, not a clinically validated medical system.
 
 ## Automated Verification
 
