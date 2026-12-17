@@ -124,7 +124,8 @@ describe(
         await expectSqlError(
           `INSERT INTO public.users (name, email, password_hash) VALUES ($1, $2, $3)`,
           ['No Hash', `nohash.${suffix}@example.com`, null],
-          '23502'
+          '23514',
+          'users_auth_method_required'
         );
       });
     });
@@ -533,6 +534,47 @@ describe(
 
         const leapReadings = buildSampleReadings('2024-03-01');
         assert.ok(leapReadings.some((r) => r.readingDate.startsWith('2024-02-')));
+      });
+    });
+
+    it('25. enforces Google-only account constraints (null password_hash, unique google_sub, auth method required)', async () => {
+      await withRollback(async (client, { expectSqlError }) => {
+        const sub = `google-sub-${crypto.randomUUID()}`;
+        const email = `google.only.${crypto.randomUUID()}@example.com`;
+
+        // Google-only user with NULL password_hash succeeds
+        const gUser = await client.query(
+          `INSERT INTO public.users (name, email, google_sub)
+           VALUES ($1, $2, $3)
+           RETURNING id, password_hash, google_sub`,
+          ['Google User', email, sub]
+        );
+        assert.equal(gUser.rows[0].password_hash, null);
+        assert.equal(gUser.rows[0].google_sub, sub);
+
+        // Duplicate google_sub rejected
+        await expectSqlError(
+          `INSERT INTO public.users (name, email, google_sub) VALUES ($1, $2, $3)`,
+          ['Google Dup', `other.${email}`, sub],
+          '23505',
+          'users_google_sub_unique'
+        );
+
+        // Neither password_hash nor google_sub rejected
+        await expectSqlError(
+          `INSERT INTO public.users (name, email) VALUES ($1, $2)`,
+          ['No Auth', `noauth.${email}`],
+          '23514',
+          'users_auth_method_required'
+        );
+
+        // Empty google_sub rejected
+        await expectSqlError(
+          `INSERT INTO public.users (name, email, google_sub) VALUES ($1, $2, $3)`,
+          ['Empty Sub', `emptysub.${email}`, '   '],
+          '23514',
+          'users_google_sub_not_empty'
+        );
       });
     });
   }
