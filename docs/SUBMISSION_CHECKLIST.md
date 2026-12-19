@@ -47,6 +47,6 @@
 - [x] `README.md` with install, DB setup, run, test, and Notes (assumptions & improvements) — **PASS**
 - [x] `.env.example` files (`backend/.env.example`, `frontend/.env.example`) with zero real secrets — **PASS**
 - [x] Demo seed script (`backend/scripts/seed.js`, `npm run db:seed`) — **PASS**
-- [ ] **GitHub publication:** Commit local changes on `main` and push to a public GitHub repository — **PENDING**
+- [x] **GitHub publication:** Public repository published on `main` at https://github.com/Sidhant322129/glusync — **PASS**
 - [ ] **Manual browser verification & screen recording:** Record 2–3 min walkthrough ([DEMO_RECORDING_GUIDE.md](DEMO_RECORDING_GUIDE.md)) — **PENDING**
 - [ ] **Email reply:** Reply to the Kenpath assessment email with the public GitHub repository link and recording — **PENDING**
