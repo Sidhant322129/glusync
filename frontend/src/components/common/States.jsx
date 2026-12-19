@@ -15,11 +15,11 @@ export function LoadingSpinner({ label = 'Loading...', size = 'md' }) {
 export function FullPageLoader({ label = 'Loading GluSync...' }) {
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 p-6 text-slate-600"
+      className="glu-page-bg glu-text-muted flex min-h-screen flex-col items-center justify-center gap-3 p-6"
       role="status"
       aria-live="polite"
     >
-      <Loader2 className="h-8 w-8 animate-spin text-teal-700" aria-hidden="true" />
+      <Loader2 className="glu-text-accent h-8 w-8 animate-spin" aria-hidden="true" />
       <p className="text-sm font-medium">{label}</p>
     </div>
   );
@@ -46,11 +46,11 @@ export function EmptyState({
 }) {
   return (
     <div className="glu-card flex flex-col items-center justify-center px-6 py-10 text-center">
-      <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+      <span className="glu-badge-mint mb-3 flex h-12 w-12 items-center justify-center rounded-2xl">
         {createElement(icon, { className: 'h-6 w-6', 'aria-hidden': true })}
       </span>
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-slate-600">{description}</p>
+      <h3 className="glu-text-primary text-base font-semibold">{title}</h3>
+      <p className="glu-text-muted mt-1 max-w-md text-sm">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -64,18 +64,18 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="glu-card flex flex-col items-center justify-center border-red-200 bg-red-50/50 px-6 py-8 text-center"
+      className="glu-card glu-alert-error flex flex-col items-center justify-center px-6 py-8 text-center"
     >
-      <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-red-100 text-red-700">
+      <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
         <AlertTriangle className="h-5 w-5" aria-hidden="true" />
       </span>
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-red-700">{message}</p>
+      <h3 className="glu-text-primary text-base font-semibold">{title}</h3>
+      <p className="mt-1 max-w-md text-sm">{message}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+          className="glu-btn-primary mt-4 inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Retry
@@ -94,8 +94,11 @@ export function DateSelector({
 }) {
   return (
     <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-      <label htmlFor={id} className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700">
-        <Calendar className="h-4 w-4 text-teal-700" aria-hidden="true" />
+      <label
+        htmlFor={id}
+        className="glu-text-primary inline-flex items-center gap-1.5 text-sm font-medium"
+      >
+        <Calendar className="glu-text-accent h-4 w-4" aria-hidden="true" />
         <span>{label}</span>
       </label>
       <input
@@ -105,7 +108,7 @@ export function DateSelector({
         max={max}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="glu-input min-h-[42px] px-3 py-2 text-sm font-medium text-slate-900"
+        className="glu-input min-h-[42px] px-3 py-2 text-sm font-medium"
       />
     </div>
   );

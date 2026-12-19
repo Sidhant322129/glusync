@@ -18,7 +18,7 @@ describe('GluSync Frontend Validation & Date Utilities', () => {
       validateReadingForm({ reading_date: todayIst, time_slot: 'morning_fasting', glucose_value: '' }).errors.glucose_value
     ).toBe('Please enter a glucose value.');
 
-    for (const bad of ['39', '601', '110.5', 'abc']) {
+    for (const bad of ['-10', '39', '601', '110.5', 'abc']) {
       const res = validateReadingForm({
         reading_date: todayIst,
         time_slot: 'morning_fasting',
@@ -28,7 +28,7 @@ describe('GluSync Frontend Validation & Date Utilities', () => {
       expect(res.errors.glucose_value).toBe('Value must be between 40 and 600 mg/dl.');
     }
 
-    for (const good of ['40', '600']) {
+    for (const good of ['40', '41', '599', '600']) {
       const res = validateReadingForm({
         reading_date: todayIst,
         time_slot: 'morning_fasting',

@@ -145,6 +145,16 @@ describe('GluSync ReadingForm, ConfirmDialog & ReportsPage', () => {
     expect(screen.getByText('2/4')).toBeInTheDocument();
     expect(screen.getAllByText('Not recorded')).toHaveLength(2);
 
+    reportsApi.getMonthToDateReportRequest.mockResolvedValue({
+      success: true,
+      reportType: 'month-to-date',
+      selectedDate: '2026-12-17',
+      period: { startDate: '2026-12-01', endDate: '2026-12-17' },
+      summary: { highest: 160, lowest: 100, average: 130, count: 4 },
+    });
+    await user.click(screen.getByRole('tab', { name: /month-to-date/i }));
+    expect(await screen.findByText('130.0')).toBeInTheDocument();
+
     await user.click(screen.getByRole('tab', { name: /previous month/i }));
     expect(
       await screen.findByText(/entire previous calendar month relative to the selected date/i)

@@ -1,20 +1,54 @@
-:root {
-  --color-primary: #0d9488;
-  --color-primary-dark: #0f766e;
-  --color-accent: #14b8a6;
-  --color-mint-soft: #ccfbf1;
-  --color-mint-pale: #f0fdfa;
-  --color-text: #0f172a;
-  --color-muted: #64748b;
+:root,
+html.light {
+  color-scheme: light;
   --color-background: #f8fafc;
   --color-surface: #ffffff;
+  --color-surface-elevated: #f1f5f9;
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-accent: #0d9488;
+  --color-mint-soft: #ccfbf1;
+  --color-mint-text: #115e59;
+  --color-text: #0f172a;
+  --color-muted: #475569;
   --color-border: #e2e8f0;
   --color-error: #b91c1c;
   --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
   --color-success: #15803d;
   --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-focus: #0f766e;
+  --color-skeleton-base: #f1f5f9;
+  --color-skeleton-highlight: #e2e8f0;
   --radius-card: 16px;
   --radius-input: 10px;
-  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.05);
-  --shadow-elevated: 0 12px 32px rgba(15, 23, 42, 0.1);
+  --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-elevated: 0 16px 36px rgba(15, 23, 42, 0.12);
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-background: #0b1220;
+  --color-surface: #111827;
+  --color-surface-elevated: #1e293b;
+  --color-primary: #0f766e;
+  --color-primary-hover: #0d9488;
+  --color-accent: #2dd4bf;
+  --color-mint-soft: rgba(45, 212, 191, 0.14);
+  --color-mint-text: #5eead4;
+  --color-text: #f1f5f9;
+  --color-muted: #94a3b8;
+  --color-border: #334155;
+  --color-error: #fca5a5;
+  --color-error-bg: rgba(185, 28, 28, 0.2);
+  --color-error-border: rgba(248, 113, 113, 0.35);
+  --color-success: #86efac;
+  --color-success-bg: rgba(21, 128, 61, 0.2);
+  --color-success-border: rgba(74, 222, 128, 0.35);
+  --color-focus: #2dd4bf;
+  --color-skeleton-base: #1e293b;
+  --color-skeleton-highlight: #334155;
+  --shadow-card: 0 4px 16px rgba(2, 6, 23, 0.35);
+  --shadow-elevated: 0 20px 44px rgba(2, 6, 23, 0.6);
 }

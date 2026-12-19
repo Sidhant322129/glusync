@@ -59,14 +59,14 @@ export function RegisterPage() {
         {apiError && (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800"
+            className="glu-alert-error rounded-xl px-3.5 py-2.5 text-sm font-medium"
           >
             {apiError}
           </div>
         )}
 
         <div>
-          <label htmlFor="reg-name" className="mb-1.5 block text-sm font-medium text-slate-800">
+          <label htmlFor="reg-name" className="glu-text-primary mb-1.5 block text-sm font-medium">
             Full name
           </label>
           <input
@@ -81,14 +81,14 @@ export function RegisterPage() {
             placeholder="Jane Doe"
           />
           {errors.name && (
-            <p id="reg-name-error" className="mt-1 text-xs font-medium text-red-700">
+            <p id="reg-name-error" className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">
               {errors.name}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="reg-email" className="mb-1.5 block text-sm font-medium text-slate-800">
+          <label htmlFor="reg-email" className="glu-text-primary mb-1.5 block text-sm font-medium">
             Email address
           </label>
           <input
@@ -103,14 +103,14 @@ export function RegisterPage() {
             placeholder="jane@example.com"
           />
           {errors.email && (
-            <p id="reg-email-error" className="mt-1 text-xs font-medium text-red-700">
+            <p id="reg-email-error" className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">
               {errors.email}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="reg-password" className="mb-1.5 block text-sm font-medium text-slate-800">
+          <label htmlFor="reg-password" className="glu-text-primary mb-1.5 block text-sm font-medium">
             Password
           </label>
           <div className="relative">
@@ -129,7 +129,7 @@ export function RegisterPage() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              className="glu-text-muted absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -138,18 +138,18 @@ export function RegisterPage() {
               )}
             </button>
           </div>
-          <p id="reg-password-hint" className="mt-1 text-xs text-slate-500">
+          <p id="reg-password-hint" className="glu-text-muted mt-1 text-xs">
             Minimum 8 characters, up to 72 UTF-8 bytes.
           </p>
           {errors.password && (
-            <p id="reg-password-error" className="mt-1 text-xs font-medium text-red-700">
+            <p id="reg-password-error" className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">
               {errors.password}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="reg-confirm-password" className="mb-1.5 block text-sm font-medium text-slate-800">
+          <label htmlFor="reg-confirm-password" className="glu-text-primary mb-1.5 block text-sm font-medium">
             Confirm password
           </label>
           <input
@@ -164,7 +164,7 @@ export function RegisterPage() {
             placeholder="Re-enter your password"
           />
           {errors.confirmPassword && (
-            <p id="reg-confirm-error" className="mt-1 text-xs font-medium text-red-700">
+            <p id="reg-confirm-error" className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">
               {errors.confirmPassword}
             </p>
           )}
@@ -173,7 +173,7 @@ export function RegisterPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60"
+          className="glu-btn-primary inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm disabled:opacity-60"
         >
           <UserPlus className="h-4 w-4" aria-hidden="true" />
           <span>{submitting ? 'Creating account...' : 'Create account'}</span>
@@ -182,9 +182,9 @@ export function RegisterPage() {
 
       <GoogleSignInSection destination="/dashboard" onErrorMessage={setApiError} />
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="glu-text-muted mt-6 text-center text-sm">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-teal-700 hover:underline">
+        <Link to="/login" className="glu-text-accent font-semibold hover:underline">
           Sign in
         </Link>
       </p>

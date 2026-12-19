@@ -1,7 +1,10 @@
-import { createElement } from 'react';
-import { BarChart3, ClipboardList, LayoutDashboard, LogOut, User } from 'lucide-react';
+import { createElement, useEffect, useState } from 'react';
+import { AnimatePresence, motion as Motion } from 'motion/react';
+import { BarChart3, ClipboardList, LayoutDashboard, LogOut, Menu, User, X } from 'lucide-react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../components/common/BrandLogo.jsx';
+import { ThemeSelector } from '../components/common/ThemeSelector.jsx';
+import { MOTION_TOKENS } from '../components/motion/motionTokens.js';
 import { useNotification } from '../context/NotificationContext.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { APP_DISCLAIMER } from '../utils/constants.js';
@@ -25,51 +28,75 @@ export function AppLayout() {
   const { notify } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const pageTitle = PAGE_TITLES[location.pathname] || 'GluSync';
 
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setDrawerOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen]);
+
   const handleLogout = () => {
+    setDrawerOpen(false);
     logout();
     notify({ type: 'info', message: 'You have been logged out.' });
     navigate('/login', { replace: true });
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 md:flex">
+    <div className="glu-page-bg min-h-screen md:flex">
       {/* Desktop / Tablet Sidebar */}
-      <aside className="hidden border-r border-slate-200 bg-white md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col lg:w-64">
-        <div className="border-b border-slate-200 px-5 py-5">
+      <aside className="glu-surface hidden border-r md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col lg:w-64">
+        <div className="border-b px-5 py-5" style={{ borderColor: 'var(--color-border)' }}>
           <BrandLogo />
         </div>
 
         <nav aria-label="Primary navigation" className="flex-1 space-y-1 px-3 py-4">
-          {NAV_ITEMS.map(({ to, label, icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-teal-50 text-teal-800 ring-1 ring-teal-200'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`
-              }
-            >
-              {createElement(icon, { className: 'h-5 w-5 shrink-0', 'aria-hidden': true })}
-              <span>{label}</span>
-            </NavLink>
-          ))}
+          {NAV_ITEMS.map(({ to, label, icon }) => {
+            const isActive = location.pathname === to;
+            return (
+              <NavLink
+                key={to}
+                to={to}
+                className={`relative flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                  isActive ? 'glu-nav-active font-semibold' : 'glu-nav-idle'
+                }`}
+              >
+                {isActive && (
+                  <Motion.span
+                    layoutId="desktop-active-nav"
+                    transition={{ duration: MOTION_TOKENS.standardDuration, ease: MOTION_TOKENS.ease }}
+                    className="absolute inset-0 -z-10 rounded-xl"
+                    style={{ backgroundColor: 'var(--color-mint-soft)' }}
+                  />
+                )}
+                {createElement(icon, { className: 'h-5 w-5 shrink-0', 'aria-hidden': true })}
+                <span>{label}</span>
+              </NavLink>
+            );
+          })}
         </nav>
 
-        <div className="border-t border-slate-200 p-4">
-          <div className="mb-3 truncate px-1">
-            <p className="truncate text-sm font-semibold text-slate-900">{user?.name}</p>
-            <p className="truncate text-xs text-slate-500">{user?.email}</p>
+        <div className="border-t p-4" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="mb-3 min-w-0 px-1">
+            <p className="glu-text-primary truncate text-sm font-semibold">{user?.name}</p>
+            <p className="glu-text-muted truncate text-xs">{user?.email}</p>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+            className="glu-btn-secondary flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             <span>Log out</span>
@@ -79,60 +106,122 @@ export function AppLayout() {
 
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-sm sm:px-6 md:py-4">
-          <div className="flex items-center gap-3">
+        <header className="glu-surface sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-3 backdrop-blur-sm sm:px-6 md:py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={drawerOpen}
+              aria-controls="mobile-nav-drawer"
+              className="glu-btn-secondary inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl md:hidden"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
             <div className="md:hidden">
               <BrandLogo compact />
             </div>
-            <h1 className="hidden text-lg font-bold tracking-tight text-slate-900 md:block">
+            <h1 className="glu-text-primary hidden truncate text-lg font-bold tracking-tight md:block">
               {pageTitle}
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm font-medium text-slate-600 sm:inline">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <ThemeSelector compact />
+            <span className="glu-text-muted hidden max-w-[180px] truncate text-sm font-medium lg:inline">
               {user?.name}
             </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Log out"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 md:hidden"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span>Log out</span>
-            </button>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-24 sm:px-6 md:py-7 md:pb-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-10 sm:px-6 md:py-7">
           <Outlet />
-          <footer className="mt-10 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
+          <footer
+            className="glu-text-muted mt-10 border-t pt-4 text-center text-xs"
+            style={{ borderColor: 'var(--color-border)' }}
+          >
             {APP_DISCLAIMER}
           </footer>
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <nav
-        aria-label="Mobile navigation"
-        className="glu-safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200 bg-white/95 px-2 pt-1.5 backdrop-blur-sm md:hidden"
-      >
-        {NAV_ITEMS.map(({ to, label, icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              `flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold ${
-                isActive ? 'text-teal-800 bg-teal-50' : 'text-slate-600 hover:text-slate-900'
-              }`
-            }
+      {/* Accessible Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <Motion.div
+            key="mobile-drawer-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: MOTION_TOKENS.microDuration }}
+            className="fixed inset-0 z-50 flex bg-slate-950/60 backdrop-blur-[2px] md:hidden"
+            role="presentation"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setDrawerOpen(false);
+            }}
           >
-            {createElement(icon, { className: 'h-5 w-5', 'aria-hidden': true })}
-            <span>{label}</span>
-          </NavLink>
-        ))}
-      </nav>
+            <Motion.div
+              id="mobile-nav-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: MOTION_TOKENS.standardDuration, ease: MOTION_TOKENS.ease }}
+              className="glu-surface flex h-full w-72 max-w-[85vw] flex-col border-r shadow-2xl"
+            >
+              <div
+                className="flex items-center justify-between border-b px-4 py-4"
+                style={{ borderColor: 'var(--color-border)' }}
+              >
+                <BrandLogo />
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="glu-text-muted inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <nav aria-label="Mobile navigation" className="flex-1 space-y-1 px-3 py-4">
+                {NAV_ITEMS.map(({ to, label, icon }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    onClick={() => setDrawerOpen(false)}
+                    className={({ isActive }) =>
+                      `flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                        isActive ? 'glu-nav-active font-semibold' : 'glu-nav-idle'
+                      }`
+                    }
+                  >
+                    {createElement(icon, { className: 'h-5 w-5 shrink-0', 'aria-hidden': true })}
+                    <span>{label}</span>
+                  </NavLink>
+                ))}
+              </nav>
+
+              <div className="border-t p-4" style={{ borderColor: 'var(--color-border)' }}>
+                <div className="mb-3 min-w-0 px-1">
+                  <p className="glu-text-primary truncate text-sm font-semibold">{user?.name}</p>
+                  <p className="glu-text-muted truncate text-xs">{user?.email}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="glu-btn-secondary flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Log out</span>
+                </button>
+              </div>
+            </Motion.div>
+          </Motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

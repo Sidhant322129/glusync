@@ -96,4 +96,106 @@ describe('GluSync Authentication & Routing Integration', () => {
       expect(screen.getByRole('heading', { name: /sign in to glusync/i })).toBeInTheDocument();
     });
   });
+
+  it('renders compact Try Demo button without Demonstration Account card or demo email, and supports demo login', async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/login');
+
+    authApi.loginRequest.mockResolvedValue({
+      token: 'demo-jwt-token',
+      user: { id: 'demo-1', name: 'Demo User', email: 'demo@example.com' },
+    });
+    reportsApi.getDailyReportRequest.mockResolvedValue({
+      success: true,
+      reportType: 'daily',
+      selectedDate: '2026-12-18',
+      period: { startDate: '2026-12-18', endDate: '2026-12-18' },
+      summary: { highest: 132, lowest: 92, average: 112.0, count: 2 },
+      readings: [],
+    });
+    reportsApi.getMonthToDateReportRequest.mockResolvedValue({
+      success: true,
+      reportType: 'month-to-date',
+      selectedDate: '2026-12-18',
+      period: { startDate: '2026-12-01', endDate: '2026-12-18' },
+      summary: { highest: 132, lowest: 92, average: 112.0, count: 2 },
+    });
+    reportsApi.getPreviousMonthReportRequest.mockResolvedValue({
+      success: true,
+      reportType: 'previous-month',
+      selectedDate: '2026-12-18',
+      period: { startDate: '2026-11-01', endDate: '2026-11-30' },
+      summary: { highest: null, lowest: null, average: null, count: 0 },
+    });
+    readingsApi.listReadingsRequest.mockResolvedValue({ success: true, readings: [] });
+
+    render(<App />);
+
+    expect(screen.queryByText(/demonstration account/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/demo@example\.com/i)).not.toBeInTheDocument();
+
+    const tryDemoBtn = screen.getByRole('button', { name: /try demo/i });
+    expect(tryDemoBtn).toBeInTheDocument();
+    await user.click(tryDemoBtn);
+
+    expect(await screen.findByText(/welcome back, demo user/i)).toBeInTheDocument();
+  });
+
+  it('supports accessible mobile navigation drawer and reduced-motion configuration', async () => {
+    const user = userEvent.setup();
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    sessionStorage.setItem('glusync_access_token', 'mock-jwt-token');
+    authApi.getProfileRequest.mockResolvedValue({
+      user: { id: 'u1', name: 'Alice Demo', email: 'alice@example.com' },
+    });
+    reportsApi.getDailyReportRequest.mockResolvedValue({
+      success: true,
+      reportType: 'daily',
+      selectedDate: '2026-12-18',
+      period: { startDate: '2026-12-18', endDate: '2026-12-18' },
+      summary: { highest: 140, lowest: 95, average: 117.5, count: 2 },
+      readings: [],
+    });
+    reportsApi.getMonthToDateReportRequest.mockResolvedValue({
+      success: true,
+      reportType: 'month-to-date',
+      selectedDate: '2026-12-18',
+      period: { startDate: '2026-12-01', endDate: '2026-12-18' },
+      summary: { highest: 140, lowest: 95, average: 117.5, count: 2 },
+    });
+    reportsApi.getPreviousMonthReportRequest.mockResolvedValue({
+      success: true,
+      reportType: 'previous-month',
+      selectedDate: '2026-12-18',
+      period: { startDate: '2026-11-01', endDate: '2026-11-30' },
+      summary: { highest: null, lowest: null, average: null, count: 0 },
+    });
+    readingsApi.listReadingsRequest.mockResolvedValue({ success: true, readings: [] });
+
+    window.history.pushState({}, '', '/dashboard');
+    render(<App />);
+
+    expect(await screen.findByText(/welcome back, alice demo/i)).toBeInTheDocument();
+
+    const menuButton = screen.getByRole('button', { name: /open navigation menu/i });
+    await user.click(menuButton);
+
+    const drawer = await screen.findByRole('dialog', { name: /mobile navigation/i });
+    expect(drawer).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: /mobile navigation/i })).not.toBeInTheDocument();
+    });
+  });
 });

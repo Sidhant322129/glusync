@@ -109,14 +109,14 @@ export function ReadingModal({
         {(apiError || errors.form) && (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800"
+            className="glu-alert-error rounded-xl px-3.5 py-2.5 text-sm font-medium"
           >
             {apiError || errors.form}
           </div>
         )}
 
         <div>
-          <label htmlFor="reading-date-input" className="mb-1.5 block text-sm font-medium text-slate-800">
+          <label htmlFor="reading-date-input" className="glu-text-primary mb-1.5 block text-sm font-medium">
             Reading date
           </label>
           <input
@@ -131,14 +131,14 @@ export function ReadingModal({
             className="glu-input min-h-[44px] w-full px-3.5 py-2 text-sm"
           />
           {errors.reading_date && (
-            <p id="reading-date-error" className="mt-1 text-xs font-medium text-red-700">
+            <p id="reading-date-error" className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">
               {errors.reading_date}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="reading-slot-select" className="mb-1.5 block text-sm font-medium text-slate-800">
+          <label htmlFor="reading-slot-select" className="glu-text-primary mb-1.5 block text-sm font-medium">
             Time slot
           </label>
           <select
@@ -156,14 +156,14 @@ export function ReadingModal({
             ))}
           </select>
           {errors.time_slot && (
-            <p id="reading-slot-error" className="mt-1 text-xs font-medium text-red-700">
+            <p id="reading-slot-error" className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">
               {errors.time_slot}
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="reading-glucose-input" className="mb-1.5 block text-sm font-medium text-slate-800">
+          <label htmlFor="reading-glucose-input" className="glu-text-primary mb-1.5 block text-sm font-medium">
             Glucose value (mg/dl)
           </label>
           <input
@@ -180,11 +180,11 @@ export function ReadingModal({
             aria-describedby={errors.glucose_value ? 'reading-glucose-error' : 'reading-glucose-hint'}
             className="glu-input min-h-[44px] w-full px-3.5 py-2 text-sm tabular-nums"
           />
-          <p id="reading-glucose-hint" className="mt-1 text-xs text-slate-500">
+          <p id="reading-glucose-hint" className="glu-text-muted mt-1 text-xs">
             Enter a whole number between 40 and 600 mg/dl.
           </p>
           {errors.glucose_value && (
-            <p id="reading-glucose-error" className="mt-1 text-xs font-medium text-red-700">
+            <p id="reading-glucose-error" className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">
               {errors.glucose_value}
             </p>
           )}
@@ -195,14 +195,14 @@ export function ReadingModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            className="glu-btn-secondary inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-teal-700 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            className="glu-btn-primary inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl px-5 py-2 text-sm font-semibold disabled:opacity-60"
           >
             {submitting ? 'Saving...' : mode === 'edit' ? 'Save changes' : 'Save reading'}
           </button>

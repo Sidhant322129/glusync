@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { ProtectedRoute, PublicRoute } from './components/auth/RouteGuards.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { NotificationProvider } from './context/NotificationContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import { useAuth } from './hooks/useAuth.js';
 import { AppLayout } from './layouts/AppLayout.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
@@ -47,13 +49,17 @@ export function AppRoutes() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <NotificationProvider>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
-      </NotificationProvider>
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <BrowserRouter>
+          <NotificationProvider>
+            <AuthProvider>
+              <AppRoutes />
+            </AuthProvider>
+          </NotificationProvider>
+        </BrowserRouter>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }
 

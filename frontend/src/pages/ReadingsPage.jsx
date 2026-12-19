@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '../components/common/Modal.jsx';
 import {
@@ -7,10 +7,10 @@ import {
   ErrorState,
   StatCardSkeletonGrid,
 } from '../components/common/States.jsx';
+import { PageTransition } from '../components/motion/MotionPrimitives.jsx';
 import { DailySlots } from '../components/readings/DailySlots.jsx';
 import { ReadingModal } from '../components/readings/ReadingForm.jsx';
 import { useNotification } from '../context/NotificationContext.jsx';
-import { useStaggerEntrance } from '../hooks/useAnimations.js';
 import { useReadings } from '../hooks/useReadings.js';
 import { MAX_READINGS_PER_DAY, TIME_SLOT_LABELS } from '../utils/constants.js';
 import { formatDisplayDate, getTodayIst } from '../utils/date.js';
@@ -45,9 +45,6 @@ export function ReadingsPage() {
   });
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
-
-  const rootRef = useRef(null);
-  useStaggerEntrance(rootRef, '.reading-slot-card', [dayLoading, selectedDate]);
 
   const isDayFull = dayReadings.length >= MAX_READINGS_PER_DAY;
 
@@ -101,11 +98,11 @@ export function ReadingsPage() {
   };
 
   return (
-    <div ref={rootRef} className="space-y-6">
+    <PageTransition className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Glucose Readings</h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <h2 className="glu-h1 glu-text-primary">Glucose Readings</h2>
+          <p className="glu-text-muted mt-1 text-sm">
             View, add, edit, or delete readings across the four daily time slots.
           </p>
         </div>
@@ -114,7 +111,7 @@ export function ReadingsPage() {
           type="button"
           onClick={() => openCreateModal()}
           disabled={isDayFull}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="glu-btn-primary inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>{isDayFull ? 'Daily limit reached (4/4)' : 'Add reading'}</span>
@@ -124,14 +121,14 @@ export function ReadingsPage() {
       <section className="glu-card p-4 sm:p-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <DateSelector id="readings-date" value={selectedDate} onChange={setSelectedDate} />
-          <span className="tabular-nums text-xs font-semibold text-slate-600">
+          <span className="glu-text-muted tabular-nums text-xs font-semibold">
             {dayReadings.length}/4 slots recorded
           </span>
         </div>
       </section>
 
       {isDayFull && (
-        <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2.5 text-xs font-medium text-teal-900">
+        <div className="glu-badge-mint rounded-xl px-4 py-2.5 text-xs font-medium">
           You have recorded all 4 permitted slots for {formatDisplayDate(selectedDate)}. Existing
           readings remain editable and deletable.
         </div>
@@ -152,7 +149,7 @@ export function ReadingsPage() {
 
       {/* All Recorded Readings History */}
       <section aria-labelledby="all-readings-heading" className="space-y-3 pt-2">
-        <h3 id="all-readings-heading" className="text-base font-semibold text-slate-900">
+        <h3 id="all-readings-heading" className="glu-text-primary text-base font-semibold">
           All Recorded Readings
         </h3>
 
@@ -167,7 +164,7 @@ export function ReadingsPage() {
               <button
                 type="button"
                 onClick={() => openCreateModal()}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+                className="glu-btn-primary inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Add your first reading</span>
@@ -178,25 +175,26 @@ export function ReadingsPage() {
 
         {!allLoading && !allError && allReadings.length > 0 && (
           <div className="glu-card overflow-hidden">
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y" style={{ borderColor: 'var(--color-border)' }}>
               {allReadings.map((reading) => {
                 const slotLabel = TIME_SLOT_LABELS[reading.time_slot] || reading.time_slot;
                 return (
                   <li
                     key={reading.id}
                     className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                    style={{ borderColor: 'var(--color-border)' }}
                   >
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">{slotLabel}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="glu-text-primary text-sm font-semibold">{slotLabel}</p>
+                      <p className="glu-text-muted text-xs">
                         {formatDisplayDate(reading.reading_date)}
                       </p>
                     </div>
 
                     <div className="flex items-center justify-between gap-4 sm:justify-end">
-                      <span className="tabular-nums text-lg font-bold text-slate-900">
+                      <span className="glu-text-primary tabular-nums text-lg font-bold">
                         {reading.glucose_value}{' '}
-                        <span className="text-xs font-medium text-slate-500">mg/dl</span>
+                        <span className="glu-text-muted text-xs font-medium">mg/dl</span>
                       </span>
 
                       <div className="flex items-center gap-1.5">
@@ -204,7 +202,7 @@ export function ReadingsPage() {
                           type="button"
                           onClick={() => openEditModal(reading)}
                           aria-label={`Edit ${slotLabel} reading on ${reading.reading_date}`}
-                          className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          className="glu-btn-secondary inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
                         >
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Edit</span>
@@ -213,7 +211,7 @@ export function ReadingsPage() {
                           type="button"
                           onClick={() => setDeleteTarget(reading)}
                           aria-label={`Delete ${slotLabel} reading on ${reading.reading_date}`}
-                          className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                          className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-950/50"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Delete</span>
@@ -251,6 +249,6 @@ export function ReadingsPage() {
             : ''
         }
       />
-    </div>
+    </PageTransition>
   );
 }

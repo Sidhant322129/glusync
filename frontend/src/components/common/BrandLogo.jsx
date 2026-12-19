@@ -8,7 +8,7 @@ export function BrandLogo({ inverted = false, compact = false }) {
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
           inverted
             ? 'bg-white/15 text-white ring-1 ring-white/25'
-            : 'bg-teal-700 text-white shadow-sm'
+            : 'glu-btn-primary shadow-sm'
         }`}
       >
         <Activity className="h-5 w-5" aria-hidden="true" />
@@ -17,14 +17,14 @@ export function BrandLogo({ inverted = false, compact = false }) {
         <span
           className={`block font-bold tracking-tight ${
             compact ? 'text-base' : 'text-lg'
-          } ${inverted ? 'text-white' : 'text-slate-900'}`}
+          } ${inverted ? 'text-white' : 'glu-text-primary'}`}
         >
           {APP_NAME}
         </span>
         {!compact && (
           <span
             className={`block truncate text-xs ${
-              inverted ? 'text-teal-100' : 'text-slate-500'
+              inverted ? 'text-teal-100' : 'glu-text-muted'
             }`}
           >
             {APP_TAGLINE}

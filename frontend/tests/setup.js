@@ -18,5 +18,8 @@ if (!window.matchMedia) {
 afterEach(() => {
   cleanup();
   sessionStorage.clear();
+  localStorage.clear();
+  document.documentElement.classList.remove('light', 'dark');
+  document.documentElement.removeAttribute('data-theme');
   vi.clearAllMocks();
 });

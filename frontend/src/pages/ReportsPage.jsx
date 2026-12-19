@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { motion as Motion } from 'motion/react';
 import { BarChart3, CalendarRange } from 'lucide-react';
 import {
   DateSelector,
@@ -6,10 +7,11 @@ import {
   ErrorState,
   StatCardSkeletonGrid,
 } from '../components/common/States.jsx';
+import { PageTransition } from '../components/motion/MotionPrimitives.jsx';
+import { MOTION_TOKENS } from '../components/motion/motionTokens.js';
 import { ReportSummaryGrid } from '../components/reports/ReportSummary.jsx';
-import { useStaggerEntrance } from '../hooks/useAnimations.js';
 import { useReports } from '../hooks/useReports.js';
-import { TIME_SLOTS } from '../utils/constants.js';
+import { GLUCOSE_MAX, TIME_SLOTS } from '../utils/constants.js';
 import { formatDisplayDate, formatPeriodRange, getTodayIst } from '../utils/date.js';
 
 const REPORT_TABS = [
@@ -32,6 +34,73 @@ const REPORT_TABS = [
   },
 ];
 
+function DailySlotBarChart({ dailyBySlot }) {
+  const [hoveredSlot, setHoveredSlot] = useState(null);
+  const maxScale = GLUCOSE_MAX;
+  const ticks = [0, 150, 300, 450, 600];
+
+  return (
+    <section aria-labelledby="daily-chart-heading" className="glu-card p-4 sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h3 id="daily-chart-heading" className="glu-h2 glu-text-primary">
+          Daily Reading Distribution (mg/dl)
+        </h3>
+        <span className="glu-text-muted text-xs">
+          {hoveredSlot
+            ? `${hoveredSlot.label}: ${hoveredSlot.value} mg/dl`
+            : 'Neutral scale · 0–600 mg/dl'}
+        </span>
+      </div>
+
+      <div className="relative space-y-3" role="img" aria-label="Daily glucose values by time slot">
+        {TIME_SLOTS.map(({ value, label }) => {
+          const reading = dailyBySlot.get(value);
+          const pct = reading ? Math.min(100, Math.round((reading.glucose_value / maxScale) * 100)) : 0;
+
+          return (
+            <div
+              key={value}
+              onMouseEnter={() =>
+                reading && setHoveredSlot({ label, value: reading.glucose_value })
+              }
+              onMouseLeave={() => setHoveredSlot(null)}
+              className="grid grid-cols-1 gap-1.5 sm:grid-cols-[150px_1fr_84px] sm:items-center sm:gap-3"
+            >
+              <span className="glu-text-primary text-xs font-medium">{label}</span>
+              <div
+                className="glu-surface-elevated h-3.5 w-full overflow-hidden rounded-full border"
+                style={{ borderColor: 'var(--color-border)' }}
+              >
+                {reading && (
+                  <Motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${pct}%` }}
+                    transition={{ duration: 0.4, ease: MOTION_TOKENS.ease }}
+                    className="h-full rounded-full"
+                    style={{ backgroundColor: 'var(--color-accent)' }}
+                  />
+                )}
+              </div>
+              <span className="glu-text-muted tabular-nums text-right text-xs font-semibold">
+                {reading ? `${reading.glucose_value} mg/dl` : '—'}
+              </span>
+            </div>
+          );
+        })}
+
+        <div
+          className="glu-text-muted hidden justify-between border-t pt-2 text-[11px] tabular-nums sm:flex sm:pl-[162px] sm:pr-[84px]"
+          style={{ borderColor: 'var(--color-border)' }}
+        >
+          {ticks.map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ReportsPage() {
   const [selectedDate, setSelectedDate] = useState(() => getTodayIst());
   const [activeTab, setActiveTab] = useState('daily');
@@ -40,9 +109,6 @@ export function ReportsPage() {
     date: selectedDate,
     mode: activeTab,
   });
-
-  const rootRef = useRef(null);
-  useStaggerEntrance(rootRef, '.stat-card', [loading, activeTab, selectedDate]);
 
   const activeReport =
     activeTab === 'daily'
@@ -55,10 +121,10 @@ export function ReportsPage() {
   const dailyBySlot = new Map((activeReport?.readings || []).map((r) => [r.time_slot, r]));
 
   return (
-    <div ref={rootRef} className="space-y-6">
+    <PageTransition className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Glucose Reports</h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <h2 className="glu-h1 glu-text-primary">Glucose Reports</h2>
+        <p className="glu-text-muted mt-1 text-sm">
           Review daily, month-to-date, and previous calendar month summaries.
         </p>
       </div>
@@ -70,7 +136,7 @@ export function ReportsPage() {
         <div
           role="tablist"
           aria-label="Report period"
-          className="inline-flex flex-wrap gap-1.5 rounded-xl bg-slate-100 p-1"
+          className="glu-theme-switcher inline-flex flex-wrap gap-1.5 rounded-xl p-1"
         >
           {REPORT_TABS.map((tab) => {
             const selected = activeTab === tab.id;
@@ -81,13 +147,19 @@ export function ReportsPage() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-                  selected
-                    ? 'bg-white text-teal-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                className={`relative min-h-[40px] cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  selected ? 'glu-theme-option-active' : 'glu-theme-option'
                 }`}
               >
-                {tab.label}
+                {selected && (
+                  <Motion.span
+                    layoutId="report-tab-indicator"
+                    transition={{ duration: MOTION_TOKENS.microDuration, ease: MOTION_TOKENS.ease }}
+                    className="absolute inset-0 -z-10 rounded-lg shadow-xs"
+                    style={{ backgroundColor: 'var(--color-surface)' }}
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
@@ -101,8 +173,8 @@ export function ReportsPage() {
         <div role="tabpanel" className="space-y-6">
           <section className="glu-card p-4 sm:p-5">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <CalendarRange className="h-4 w-4 text-teal-700" aria-hidden="true" />
+              <div className="glu-text-primary flex items-center gap-2 text-sm font-semibold">
+                <CalendarRange className="glu-text-accent h-4 w-4" aria-hidden="true" />
                 <span>
                   Period:{' '}
                   {formatPeriodRange(
@@ -111,7 +183,7 @@ export function ReportsPage() {
                   )}
                 </span>
               </div>
-              <span className="text-xs text-slate-500">{tabMeta?.description}</span>
+              <span className="glu-text-muted text-xs">{tabMeta?.description}</span>
             </div>
           </section>
 
@@ -126,37 +198,42 @@ export function ReportsPage() {
           )}
 
           {activeTab === 'daily' && (
-            <section aria-labelledby="daily-report-breakdown" className="space-y-3">
-              <h3 id="daily-report-breakdown" className="text-base font-semibold text-slate-900">
-                Readings by Time Slot · {formatDisplayDate(activeReport.selectedDate)}
-              </h3>
-              <div className="glu-card overflow-hidden">
-                <ul className="divide-y divide-slate-100">
-                  {TIME_SLOTS.map(({ value, label }) => {
-                    const reading = dailyBySlot.get(value);
-                    return (
-                      <li
-                        key={value}
-                        className="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-5"
-                      >
-                        <span className="text-sm font-medium text-slate-800">{label}</span>
-                        {reading ? (
-                          <span className="tabular-nums text-base font-bold text-slate-900">
-                            {reading.glucose_value}{' '}
-                            <span className="text-xs font-medium text-slate-500">mg/dl</span>
-                          </span>
-                        ) : (
-                          <span className="text-xs font-medium text-slate-500">Not recorded</span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </section>
+            <>
+              {activeReport.summary?.count > 0 && <DailySlotBarChart dailyBySlot={dailyBySlot} />}
+
+              <section aria-labelledby="daily-report-breakdown" className="space-y-3">
+                <h3 id="daily-report-breakdown" className="glu-text-primary text-base font-semibold">
+                  Readings by Time Slot · {formatDisplayDate(activeReport.selectedDate)}
+                </h3>
+                <div className="glu-card overflow-hidden">
+                  <ul className="divide-y" style={{ borderColor: 'var(--color-border)' }}>
+                    {TIME_SLOTS.map(({ value, label }) => {
+                      const reading = dailyBySlot.get(value);
+                      return (
+                        <li
+                          key={value}
+                          className="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-5"
+                          style={{ borderColor: 'var(--color-border)' }}
+                        >
+                          <span className="glu-text-primary text-sm font-medium">{label}</span>
+                          {reading ? (
+                            <span className="glu-text-primary tabular-nums text-base font-bold">
+                              {reading.glucose_value}{' '}
+                              <span className="glu-text-muted text-xs font-medium">mg/dl</span>
+                            </span>
+                          ) : (
+                            <span className="glu-text-muted text-xs font-medium">Not recorded</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </section>
+            </>
           )}
         </div>
       )}
-    </div>
+    </PageTransition>
   );
 }
