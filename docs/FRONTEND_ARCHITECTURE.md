@@ -1,7 +1,7 @@
 # GluSync — Frontend Architecture & Design System
 
 **Application:** GluSync (*Stay in sync with your health.*)  
-**Phase:** Phase 6 — React 19 + Tailwind CSS + Anime.js + Axios Frontend  
+**Phase:** Phase 2.10 — React 19 + Tailwind CSS + Motion + Inter + Axios Frontend
 
 > **Disclaimer:** GluSync is a hiring-assignment demonstration application, not a clinically validated medical system. It does not provide medical interpretations or recommendations.
 
@@ -12,8 +12,9 @@
 - **UI Framework:** `react` (`19.0.0`), `react-dom` (`19.0.0`)
 - **Routing:** `react-router-dom` (`7.1.5`)
 - **HTTP Client:** `axios` (`1.7.9`)
-- **Styling:** `tailwindcss` (`4.3.5`) + `@tailwindcss/vite` (`4.3.5`) + Vanilla CSS design tokens
-- **Animations:** `animejs` (`5.1.0` — `animate`, `stagger`, `createScope`)
+- **Styling:** `tailwindcss` (`4.3.5`) + `@tailwindcss/vite` (`4.3.5`) + Vanilla CSS semantic tokens (`Light`, `Dark`, `System`)
+- **Typography:** `@fontsource-variable/inter` (self-hosted Inter Variable font, `tabular-nums`)
+- **Animations:** `motion` (`motion/react` — `MotionConfig reducedMotion="user"`, `AnimatePresence`, `layoutId`, `animate`)
 - **Icons:** `lucide-react` (`1.94.0`)
 - **Testing:** `vitest` (`5.1.2`), `@testing-library/react` (`16.3.3`), `@testing-library/jest-dom` (`8.0.0`), `@testing-library/user-event` (`14.6.15`), `jsdom` (`29.1.1`)
 
@@ -30,7 +31,7 @@ flowchart TD
     Pub --> AuthL["AuthLayout"]
     AuthL --> Login["LoginPage"]
     AuthL --> Reg["RegisterPage"]
-    Prot --> AppL["AppLayout (Sidebar + Header + Mobile Bottom Nav)"]
+    Prot --> AppL["AppLayout (Sidebar + Header + Mobile Drawer)"]
     AppL --> Dash["DashboardPage"]
     AppL --> Read["ReadingsPage"]
     AppL --> Rep["ReportsPage"]
@@ -49,7 +50,7 @@ flowchart TD
 - `src/context/`: `AuthContext.jsx`, `NotificationContext.jsx`.
 - `src/hooks/`: `useAuth.js`, `useReadings.js`, `useReports.js`, `useAnimations.js`.
 - `src/layouts/`: `AuthLayout.jsx`, `AppLayout.jsx`.
-- `src/components/`: `auth/RouteGuards.jsx`, `common/` (`BrandLogo.jsx`, `Modal.jsx`, `States.jsx`), `readings/` (`DailySlots.jsx`, `ReadingForm.jsx`), `reports/ReportSummary.jsx`.
+- `src/components/`: `auth/RouteGuards.jsx`, `common/` (`BrandLogo.jsx`, `Modal.jsx`, `States.jsx`, `ThemeSelector.jsx`), `motion/` (`MotionPrimitives.jsx`, `motionTokens.js`), `readings/` (`DailySlots.jsx`, `ReadingForm.jsx`), `reports/ReportSummary.jsx`.
 - `src/pages/`: `LoginPage.jsx`, `RegisterPage.jsx`, `DashboardPage.jsx`, `ReadingsPage.jsx`, `ReportsPage.jsx`, `ProfilePage.jsx`, `NotFoundPage.jsx`.
 
 ---
@@ -62,11 +63,11 @@ flowchart TD
 
 ---
 
-## 5. Styling, Anime.js & Accessibility
+## 5. Styling, Motion & Accessibility
 
-- **Design Tokens:** Primary teal `#0D9488`, deep teal `#0F766E` (used for white-text buttons to ensure AA contrast), soft/pale mint `#CCFBF1`/`#F0FDFA`, slate text `#0F172A`/`#64748B`, neutral glucose values (no medical colour-coding).
-- **Anime.js v5 (`createScope`, `animate`, `stagger`):** Used for auth/dashboard/report card staggers, modal entrance, and daily progress bar fill. All animations check `prefers-reduced-motion: reduce` and call `scope.revert()` / `anim.pause()` on unmount.
-- **Accessibility:** Native buttons/inputs/labels, `aria-invalid` + `aria-describedby` error associations, `role="dialog"` + `aria-modal="true"` + Escape dismissal + focus restoration, `role="tablist"`/`role="tab"`, `aria-live="polite"` toast regions, and `>= 40px` touch targets.
+- **Design Tokens & Themes:** `ThemeProvider` (`glusync_theme` in `localStorage`) supports `Light`, `Dark`, and `System` (`prefers-color-scheme`) with anti-flash `index.html` script. Primary teal `#0F766E` / `#0D9488`, dark-mode accent `#2DD4BF`, neutral glucose values (no medical colour-coding).
+- **Motion (`motion/react`):** Wrapped globally in `<MotionConfig reducedMotion="user">`. Uses `PageTransition`, `StaggerContainer`, `StaggerItem`, `AnimatedNumber`, `AnimatePresence` modals/toasts/drawers, and `layoutId` active navigation/tab indicators with transform/opacity-first timings (150ms micro, 240ms standard, 340ms page).
+- **Accessibility:** Native buttons/inputs/labels, `aria-invalid` + `aria-describedby` error associations, `role="dialog"` + `aria-modal="true"` + Escape dismissal + focus restoration, `role="tablist"`/`role="tab"`, `aria-live="polite"` toast regions, and `>= 44px` touch targets.
 
 ---
 

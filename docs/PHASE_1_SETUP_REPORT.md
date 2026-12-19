@@ -18,7 +18,6 @@ Key deliverables completed:
 - React + Vite frontend with React Router, Axios configured via `VITE_API_URL` (falling back to Vite's `/api` dev proxy), and a System Verification UI supporting loading, success, failure, and retry states.
 - Expanded `node:test` + `supertest` automated test suite (11/11 passing) and ESLint flat configurations for both packages.
 
----
 
 ## 2. Project Architecture
 
