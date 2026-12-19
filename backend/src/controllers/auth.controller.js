@@ -33,6 +33,36 @@ export function createAuthController(authService) {
       }
     },
 
+    async linkGoogleWithPassword(req, res, next) {
+      try {
+        const result = await authService.linkGoogleWithPassword(req.body);
+        res.set('Cache-Control', 'no-store');
+        return res.status(200).json(result);
+      } catch (error) {
+        return next(error);
+      }
+    },
+
+    async linkGoogle(req, res, next) {
+      try {
+        const user = await authService.linkGoogleToAuthenticatedUser(req.user.id, req.body);
+        res.set('Cache-Control', 'no-store');
+        return res.status(200).json({ user });
+      } catch (error) {
+        return next(error);
+      }
+    },
+
+    async unlinkGoogle(req, res, next) {
+      try {
+        const user = await authService.unlinkGoogleFromAuthenticatedUser(req.user.id);
+        res.set('Cache-Control', 'no-store');
+        return res.status(200).json({ user });
+      } catch (error) {
+        return next(error);
+      }
+    },
+
     async me(req, res, next) {
       try {
         const user = await authService.getProfile(req.user.id);

@@ -85,11 +85,14 @@ export function createApp({
 
     const statusCode = err?.statusCode || err?.status || 500;
     const message = statusCode >= 500 ? 'Internal Server Error' : err.message;
+    const extra =
+      statusCode < 500 && err?.details && typeof err.details === 'object' ? err.details : {};
 
     return res.status(statusCode).json({
       success: false,
       error: message,
       message,
+      ...extra,
     });
   });
 

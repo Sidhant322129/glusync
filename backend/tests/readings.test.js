@@ -194,8 +194,8 @@ describe('GluSync Phase 4 Glucose Readings Unit & API Tests', () => {
       assert.equal(r.body.message, 'Please enter a glucose value.');
     }
 
-    // Invalid types, fractional, out-of-range -> "Value must be between 40 and 600 mg/dl."
-    for (const badVal of ['110', 110.5, true, [110], { v: 110 }, 39, 601]) {
+    // Invalid types, fractional, negative, out-of-range -> "Value must be between 40 and 600 mg/dl."
+    for (const badVal of ['110', 110.5, true, [110], { v: 110 }, -10, 39, 601]) {
       const r = await request(app)
         .post('/api/readings')
         .set('Authorization', auth)
@@ -254,6 +254,15 @@ describe('GluSync Phase 4 Glucose Readings Unit & API Tests', () => {
       .send({ reading_date: '2024-02-29', time_slot: 'after_dinner', glucose_value: 600 });
     assert.equal(maxRes.status, 201);
     assert.equal(maxRes.body.reading.glucose_value, 600);
+
+    for (const nearBoundary of [41, 599]) {
+      const nbRes = await request(app)
+        .post('/api/readings')
+        .set('Authorization', auth)
+        .send({ reading_date: '2024-02-28', time_slot: nearBoundary === 41 ? 'morning_fasting' : 'after_dinner', glucose_value: nearBoundary });
+      assert.equal(nbRes.status, 201);
+      assert.equal(nbRes.body.reading.glucose_value, nearBoundary);
+    }
   });
 
   it('enforces duplicate slot and 4-per-day capacity with exact conflict messages', async () => {

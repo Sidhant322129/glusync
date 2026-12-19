@@ -174,7 +174,7 @@ describe(
       ).json();
       assert.equal(weightedRes.summary.average, 175);
 
-      // Rounding: 100, 120, 150 -> 123.3; 100, 100, 100, 101 -> 100.3
+      // Rounding: 100, 120, 150 -> 123.3; 100, 100, 100, 101 -> 100.3; 100, 120, 140, 160 -> 130.0; 100, 101, 101 -> 100.7
       await seedReading(userW.token, '2025-02-28', 'morning_fasting', 100);
       await seedReading(userW.token, '2025-02-28', 'after_breakfast', 120);
       await seedReading(userW.token, '2025-02-28', 'after_lunch', 150);
@@ -193,6 +193,25 @@ describe(
       ).json();
       assert.equal(round2.summary.average, 100.3);
       assert.deepEqual(round2.period, { startDate: '2024-02-01', endDate: '2024-02-29' });
+
+      // 100, 120, 140, 160 -> 130.0
+      await seedReading(userW.token, '2026-06-01', 'morning_fasting', 100);
+      await seedReading(userW.token, '2026-06-01', 'after_breakfast', 120);
+      await seedReading(userW.token, '2026-06-01', 'after_lunch', 140);
+      await seedReading(userW.token, '2026-06-01', 'after_dinner', 160);
+      const evenAvg = await (
+        await fetch(`${baseUrl}/api/reports/daily?date=2026-06-01`, { headers })
+      ).json();
+      assert.deepEqual(evenAvg.summary, { highest: 160, lowest: 100, average: 130, count: 4 });
+
+      // 100, 101, 101 -> 100.7
+      await seedReading(userW.token, '2026-06-02', 'morning_fasting', 100);
+      await seedReading(userW.token, '2026-06-02', 'after_breakfast', 101);
+      await seedReading(userW.token, '2026-06-02', 'after_lunch', 101);
+      const decAvg = await (
+        await fetch(`${baseUrl}/api/reports/daily?date=2026-06-02`, { headers })
+      ).json();
+      assert.deepEqual(decAvg.summary, { highest: 101, lowest: 100, average: 100.7, count: 3 });
 
       // January -> December transition + CRUD-to-report lifecycle
       const janReading = await seedReading(userW.token, '2025-12-31', 'morning_fasting', 110);

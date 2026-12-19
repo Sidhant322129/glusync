@@ -60,7 +60,20 @@ export const loginSchema = z
   })
   .strict();
 
-export const googleAuthSchema = z
+const googleCodeSchema = z
+  .object({
+    code: z
+      .string({
+        required_error: 'Google authorization code is required.',
+        invalid_type_error: 'Google authorization code must be a string.',
+      })
+      .trim()
+      .min(1, 'Google authorization code is required.')
+      .max(8192, 'Google authorization code is too long.'),
+  })
+  .strict();
+
+const googleCredentialSchema = z
   .object({
     credential: z
       .string({
@@ -70,5 +83,30 @@ export const googleAuthSchema = z
       .trim()
       .min(1, 'Google credential is required.')
       .max(8192, 'Google credential is too long.'),
+  })
+  .strict();
+
+export const googleAuthSchema = z.union([googleCodeSchema, googleCredentialSchema]);
+
+export const linkGoogleWithPasswordSchema = z
+  .object({
+    linkToken: z
+      .string({
+        required_error: 'Linking token is required.',
+        invalid_type_error: 'Linking token must be a string.',
+      })
+      .trim()
+      .min(1, 'Linking token is required.')
+      .max(4096, 'Invalid linking token.'),
+    password: z
+      .string({
+        required_error: 'Password is required.',
+        invalid_type_error: 'Password must be a string.',
+      })
+      .min(1, 'Password is required.')
+      .refine(
+        (val) => Buffer.byteLength(val, 'utf8') <= MAX_BCRYPT_BYTES,
+        'Password must not exceed 72 UTF-8 bytes.'
+      ),
   })
   .strict();

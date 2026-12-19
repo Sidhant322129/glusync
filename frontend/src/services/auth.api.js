@@ -18,12 +18,35 @@ export async function loginRequest({ email, password }, options = {}) {
   return data;
 }
 
-export async function googleLoginRequest({ credential }, options = {}) {
+export async function googleLoginRequest({ code, credential }, options = {}) {
+  const payload = code ? { code } : { credential };
+  const { data } = await api.post('/auth/google', payload, {
+    signal: options.signal,
+  });
+  return data;
+}
+
+export async function linkGoogleWithPasswordRequest({ linkToken, password }, options = {}) {
   const { data } = await api.post(
-    '/auth/google',
-    { credential },
+    '/auth/google/link-password',
+    { linkToken, password },
     { signal: options.signal }
   );
+  return data;
+}
+
+export async function linkGoogleAccountRequest({ code, credential }, options = {}) {
+  const payload = code ? { code } : { credential };
+  const { data } = await api.post('/auth/google/link', payload, {
+    signal: options.signal,
+  });
+  return data;
+}
+
+export async function unlinkGoogleAccountRequest(options = {}) {
+  const { data } = await api.delete('/auth/google/link', {
+    signal: options.signal,
+  });
   return data;
 }
 

@@ -3,8 +3,11 @@ import { bumpSessionGeneration, configureApiAuth } from '../services/api.js';
 import {
   getProfileRequest,
   googleLoginRequest,
+  linkGoogleAccountRequest,
+  linkGoogleWithPasswordRequest,
   loginRequest,
   registerRequest,
+  unlinkGoogleAccountRequest,
 } from '../services/auth.api.js';
 import { extractApiError } from '../utils/errors.js';
 import { useNotification } from './NotificationContext.jsx';
@@ -124,14 +127,37 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
-  const loginWithGoogle = useCallback(async ({ credential }) => {
-    const data = await googleLoginRequest({ credential });
+  const loginWithGoogle = useCallback(async ({ code, credential }) => {
+    const data = await googleLoginRequest({ code, credential });
     bumpSessionGeneration();
     writeStoredToken(data.token);
     tokenRef.current = data.token;
     setToken(data.token);
     setUser(data.user);
     setSessionNetworkError('');
+    return data.user;
+  }, []);
+
+  const linkGoogleWithPassword = useCallback(async ({ linkToken, password }) => {
+    const data = await linkGoogleWithPasswordRequest({ linkToken, password });
+    bumpSessionGeneration();
+    writeStoredToken(data.token);
+    tokenRef.current = data.token;
+    setToken(data.token);
+    setUser(data.user);
+    setSessionNetworkError('');
+    return data.user;
+  }, []);
+
+  const linkGoogleAccount = useCallback(async ({ code, credential }) => {
+    const data = await linkGoogleAccountRequest({ code, credential });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
+  const unlinkGoogleAccount = useCallback(async () => {
+    const data = await unlinkGoogleAccountRequest();
+    setUser(data.user);
     return data.user;
   }, []);
 
@@ -150,6 +176,9 @@ export function AuthProvider({ children }) {
       retrySessionVerification: () => verifySession(),
       login,
       loginWithGoogle,
+      linkGoogleWithPassword,
+      linkGoogleAccount,
+      unlinkGoogleAccount,
       register,
       logout,
     }),
@@ -161,6 +190,9 @@ export function AuthProvider({ children }) {
       verifySession,
       login,
       loginWithGoogle,
+      linkGoogleWithPassword,
+      linkGoogleAccount,
+      unlinkGoogleAccount,
       register,
       logout,
     ]

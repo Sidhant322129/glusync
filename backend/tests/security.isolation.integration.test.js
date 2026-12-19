@@ -347,5 +347,39 @@ describe(
         assert.equal(row.relrowsecurity, true);
       }
     });
+
+    it('preserves existing glucose readings when linking Google and blocks concurrent duplicate google_sub', async () => {
+      const sharedSub = `g-sub-live-${Date.now()}`;
+      const beforeCount = await pool.query(
+        'SELECT COUNT(*)::int AS cnt FROM public.glucose_readings WHERE user_id = $1',
+        [accountA.user.id]
+      );
+      assert.ok(beforeCount.rows[0].cnt >= 1);
+
+      // Concurrent attempt to bind the same google_sub to both Account A and Account B
+      const results = await Promise.allSettled([
+        pool.query('UPDATE public.users SET google_sub = $1 WHERE id = $2 RETURNING id', [
+          sharedSub,
+          accountA.user.id,
+        ]),
+        pool.query('UPDATE public.users SET google_sub = $1 WHERE id = $2 RETURNING id', [
+          sharedSub,
+          accountB.user.id,
+        ]),
+      ]);
+
+      const fulfilled = results.filter((r) => r.status === 'fulfilled');
+      const rejected = results.filter((r) => r.status === 'rejected');
+      assert.equal(fulfilled.length, 1);
+      assert.equal(rejected.length, 1);
+      assert.equal(rejected[0].reason.code, '23505');
+      assert.equal(rejected[0].reason.constraint, 'users_google_sub_unique');
+
+      const afterCount = await pool.query(
+        'SELECT COUNT(*)::int AS cnt FROM public.glucose_readings WHERE user_id = $1',
+        [accountA.user.id]
+      );
+      assert.equal(afterCount.rows[0].cnt, beforeCount.rows[0].cnt);
+    });
   }
 );
